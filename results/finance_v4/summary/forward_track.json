@@ -1,0 +1,59 @@
+{
+ "by_mode": {
+  "live": {
+   "scored": 10,
+   "first_target": "2026-11-20",
+   "last_target": "2026-12-08",
+   "hit_rate_band": 1.0,
+   "n_breach95": 0,
+   "n_breach99": 0,
+   "breach95_rate": 0.0,
+   "breach99_rate": 0.0,
+   "asset_band_rate": 0.925,
+   "direction_rate": 0.6,
+   "kupiec_p_95": 0.31113163348705153,
+   "kupiec_p_99": 0.6539094771990803
+  },
+  "backfill": {
+   "scored": 264,
+   "first_target": "2025-11-03",
+   "last_target": "2026-11-19",
+   "hit_rate_band": 0.9659090909090909,
+   "n_breach95": 4,
+   "n_breach99": 1,
+   "breach95_rate": 0.015151515151515152,
+   "breach99_rate": 0.003787878787878788,
+   "asset_band_rate": 0.9256628787878788,
+   "direction_rate": 0.4772727272727273,
+   "kupiec_p_95": 0.0024440041896884868,
+   "kupiec_p_99": 0.24550350130347887
+  },
+  "all": {
+   "scored": 274,
+   "first_target": "2025-11-03",
+   "last_target": "2026-12-08",
+   "hit_rate_band": 0.9671532846715328,
+   "n_breach95": 4,
+   "n_breach99": 1,
+   "breach95_rate": 0.014598540145985401,
+   "breach99_rate": 0.0036496350364963502,
+   "asset_band_rate": 0.9256386861313869,
+   "direction_rate": 0.48175182481751827,
+   "kupiec_p_95": 0.0016453971625510766,
+   "kupiec_p_99": 0.22452364360637667
+  }
+ },
+ "scored": 274,
+ "live_scored": 10,
+ "backfill_scored": 264,
+ "hit_rate_band": 0.9671532846715328,
+ "breach95_rate": 0.014598540145985401,
+ "breach99_rate": 0.0036496350364963502,
+ "n_breach95": 4,
+ "n_breach99": 1,
+ "direction_rate": 0.48175182481751827,
+ "asset_band_rate": 0.9256386861313869,
+ "right_rate": 0.9854014598540146,
+ "kupiec_p_95": 0.0016453971625510766,
+ "kupiec_p_99": 0.22452364360637667
+}

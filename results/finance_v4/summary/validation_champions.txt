@@ -1,0 +1,2 @@
+single: classical6_qne_s0 / QNE-GAN (Nash mixture) (calibrated)
+blocked_rolling: quantum6_qne_blocked_s1 / QNE-GAN (Nash mixture) (calibrated)

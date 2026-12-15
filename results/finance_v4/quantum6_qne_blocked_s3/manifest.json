@@ -1,0 +1,49 @@
+{
+  "name": "quantum6_qne_blocked_s3",
+  "status": "finished",
+  "source": "local",
+  "code_version": "3.0.0",
+  "config_hash": "c46a39dfa295",
+  "started": "2026-11-28T08:18:47.399664+00:00",
+  "device": "cpu",
+  "versions": {
+    "python": "3.13.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch": "2.15.0",
+    "numpy": "2.5.1",
+    "scipy": "1.16.3",
+    "pandas": "2.3.3"
+  },
+  "finished": "2026-11-28T08:43:39.848245+00:00",
+  "error": null,
+  "threads": 2,
+  "deterministic": true,
+  "optimizer": "qne",
+  "validation_scheme": "blocked_rolling",
+  "psro_payoff": "gan_value",
+  "levels": {
+    "exception": 0.99,
+    "score": 0.975
+  },
+  "data_sha256": "89f6f9414eb4eca5e8471ede750ee5b0dabc960a61b0d7ec2b1aefd7844962aa",
+  "data_summary": {
+    "train": "2008-04-01 .. 2017-10-04 (1885 days)",
+    "val": "2011-07-01 .. 2019-12-31 (775 days)",
+    "test": "2020-01-02 .. 2025-10-31 (1467 days)",
+    "validation_scheme": "blocked_rolling"
+  },
+  "seconds": 1492.448778629303,
+  "selected_step": 1250,
+  "best_val_fz0": -3.852765690666285,
+  "train_seconds": 1017.4578855037689,
+  "g_params": 5936,
+  "d_params": 18433,
+  "latent_dim": 6,
+  "final_duality_gap": 8.52578854560852,
+  "peak_memory_mb": 1177.5,
+  "psro_support": 6,
+  "calibration": {
+    "QNE-GAN (single)": 0.7800000000000002,
+    "QNE-GAN (Nash mixture)": 0.8100000000000003
+  }
+}

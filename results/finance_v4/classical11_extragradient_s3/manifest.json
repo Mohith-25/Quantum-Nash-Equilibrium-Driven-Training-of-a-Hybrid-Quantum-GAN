@@ -1,0 +1,47 @@
+{
+  "name": "classical11_extragradient_s3",
+  "status": "finished",
+  "source": "local",
+  "code_version": "3.0.0",
+  "config_hash": "47ff63145fdc",
+  "started": "2026-11-28T06:18:06.726288+00:00",
+  "device": "cpu",
+  "versions": {
+    "python": "3.13.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch": "2.15.0",
+    "numpy": "2.5.1",
+    "scipy": "1.16.3",
+    "pandas": "2.3.3"
+  },
+  "finished": "2026-11-28T06:20:01.085065+00:00",
+  "error": null,
+  "threads": 2,
+  "deterministic": true,
+  "optimizer": "extragradient",
+  "validation_scheme": "single",
+  "psro_payoff": "gan_value",
+  "levels": {
+    "exception": 0.99,
+    "score": 0.975
+  },
+  "data_sha256": "89f6f9414eb4eca5e8471ede750ee5b0dabc960a61b0d7ec2b1aefd7844962aa",
+  "data_summary": {
+    "train": "2008-04-01 .. 2017-12-29 (2457 days)",
+    "val": "2018-01-02 .. 2019-12-31 (503 days)",
+    "test": "2020-01-02 .. 2025-10-31 (1467 days)"
+  },
+  "seconds": 114.35899901390076,
+  "selected_step": 500,
+  "best_val_fz0": -3.9502834836930623,
+  "train_seconds": 93.45762658119202,
+  "g_params": 5768,
+  "d_params": 18433,
+  "latent_dim": 11,
+  "final_duality_gap": 0.27741682529449463,
+  "peak_memory_mb": 1010.7,
+  "psro_support": null,
+  "calibration": {
+    "QNE-GAN (single)": 1.3200000000000007
+  }
+}

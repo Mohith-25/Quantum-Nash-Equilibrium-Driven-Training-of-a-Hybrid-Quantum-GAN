@@ -1,0 +1,73 @@
+{
+  "payoff": "gan_value",
+  "sigma_G": [
+    0.14011792097475592,
+    0.0421829675917934,
+    0.0,
+    0.42018175390138723,
+    0.3486542822987061,
+    0.0,
+    0.03972358033354719,
+    0.009139494899810216
+  ],
+  "tau_D": [
+    0.22375760756005728,
+    0.18535998796732686,
+    0.0,
+    0.40685214024303856,
+    0.0,
+    0.17875678557759425,
+    0.0028559581492559527,
+    0.0024175205027271,
+    0.0,
+    0.0
+  ],
+  "value": -1.385719054262261,
+  "rejected_best_responses": 2,
+  "history": [
+    {
+      "iteration": 1,
+      "exploitability": 0.22599316738252884,
+      "meta_value": -1.3859440326767871,
+      "br_g_accepted": true,
+      "br_g_scale_ratio": 3.541632652282715,
+      "pop_G": 7,
+      "pop_D": 7,
+      "support_G": 5,
+      "support_D": 5
+    },
+    {
+      "iteration": 2,
+      "exploitability": 1.1972631569221204,
+      "meta_value": -1.3850738305772488,
+      "br_g_accepted": false,
+      "br_g_scale_ratio": 48.074241638183594,
+      "pop_G": 7,
+      "pop_D": 8,
+      "support_G": 5,
+      "support_D": 5
+    },
+    {
+      "iteration": 3,
+      "exploitability": 12.334331041308095,
+      "meta_value": -1.3491078617672376,
+      "br_g_accepted": false,
+      "br_g_scale_ratio": 589.3004150390625,
+      "pop_G": 7,
+      "pop_D": 9,
+      "support_G": 3,
+      "support_D": 3
+    },
+    {
+      "iteration": 4,
+      "exploitability": 12.07836751781034,
+      "meta_value": -1.385719054262261,
+      "br_g_accepted": true,
+      "br_g_scale_ratio": 4.731909275054932,
+      "pop_G": 8,
+      "pop_D": 10,
+      "support_G": 6,
+      "support_D": 6
+    }
+  ]
+}

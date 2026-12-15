@@ -1,0 +1,105 @@
+{
+  "seed": 2,
+  "out_dir": "C:\\Users\\mohit\\Desktop\\GenAI\\results/finance_v4",
+  "data": {
+    "tickers": [
+      "SPY",
+      "QQQ",
+      "IWM",
+      "EFA",
+      "EEM",
+      "TLT",
+      "HYG",
+      "GLD"
+    ],
+    "start": "2008-01-01",
+    "end": "2025-11-01",
+    "prices_path": "C:\\Users\\mohit\\Desktop\\GenAI\\data/prices.csv",
+    "vol_window": 20,
+    "corr_window": 60,
+    "filter": "garch",
+    "ewma_lambda": 0.94,
+    "train_end": "2017-12-31",
+    "val_end": "2019-12-31",
+    "sha256": "89f6f9414eb4eca5e8471ede750ee5b0dabc960a61b0d7ec2b1aefd7844962aa"
+  },
+  "portfolio": {
+    "weights": "equal"
+  },
+  "model": {
+    "generator": "classical",
+    "n_qubits": 6,
+    "latent_dim": 11,
+    "match_params": false,
+    "n_layers": 4,
+    "head_hidden": 64,
+    "shots": 0,
+    "noise_p": 0.0,
+    "disc_hidden": [
+      128,
+      128
+    ],
+    "spectral_norm": true
+  },
+  "train": {
+    "method": "extragradient",
+    "gamma": 0.1,
+    "steps": 3000,
+    "batch": 256,
+    "lr_g": 0.005,
+    "lr_d": 0.0005,
+    "grad_clip": 10.0,
+    "eval_every": 250,
+    "gap_steps": 50,
+    "val_scenarios": 500,
+    "select_best": true
+  },
+  "psro": {
+    "enabled": false,
+    "iterations": 4,
+    "br_steps": 600,
+    "gate_ratio": 10.0,
+    "payoff": "gan_value",
+    "fz0_blocks": 8
+  },
+  "validation": {
+    "scheme": "single",
+    "blocks": [
+      [
+        "2011-07-01",
+        "2011-12-30"
+      ],
+      [
+        "2015-08-01",
+        "2016-02-29"
+      ],
+      [
+        "2018-01-01",
+        "2019-12-31"
+      ]
+    ],
+    "embargo_days": 60
+  },
+  "risk": {
+    "alphas": [
+      0.95,
+      0.99
+    ],
+    "exception_level": 0.99,
+    "score_level": 0.975,
+    "es_alpha": 0.975,
+    "z2_sims": 2000,
+    "n_scenarios": 2000,
+    "hist_window": 250,
+    "ewma_lambda": 0.94,
+    "calibrate": true
+  },
+  "tracking": {
+    "mlflow": "auto"
+  },
+  "runtime": {
+    "device": "auto",
+    "threads": 2,
+    "deterministic": true
+  }
+}
