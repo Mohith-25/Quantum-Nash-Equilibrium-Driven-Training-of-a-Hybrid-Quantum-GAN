@@ -1,0 +1,18 @@
+[classical_altgd_s0] data: {'train': '2008-02-01 .. 2017-12-29 (2497 days)', 'val': '2018-01-02 .. 2019-12-31 (503 days)', 'test': '2020-01-02 .. 2025-10-31 (1467 days)'}
+[classical_altgd_s0] G params=5640  D params=18177
+[classical_altgd_s0]   step 500: loss_g=0.686 loss_d=1.407 |xi|^2=0.259 duality_gap=31.9262 (29s)
+[classical_altgd_s0]   step 1000: loss_g=0.694 loss_d=1.386 |xi|^2=0.0313 duality_gap=19.6305 (61s)
+[classical_altgd_s0]   step 1500: loss_g=0.695 loss_d=1.383 |xi|^2=0.0301 duality_gap=15.1226 (90s)
+[classical_altgd_s0]   step 2000: loss_g=0.699 loss_d=1.387 |xi|^2=0.0452 duality_gap=0.8373 (115s)
+[classical_altgd_s0]   step 2500: loss_g=0.682 loss_d=1.406 |xi|^2=0.0588 duality_gap=14.2672 (141s)
+[classical_altgd_s0]   step 3000: loss_g=0.697 loss_d=1.382 |xi|^2=0.0222 duality_gap=15.7206 (172s)
+[classical_altgd_s0]   [val] scenarios for QNE-GAN (single): (503, 2000, 8) in 5s
+[classical_altgd_s0]   [test] scenarios for QNE-GAN (single): (1467, 2000, 8) in 9s
+                       exc_rate_99  kupiec_p_99  christ_cc_p_99  max_exceptions_250d  pct_red  mean_var_99   es_z2        fz0  w1_portfolio  kurtosis_abs_err  corr_err
+model                                                                                                                                                                  
+Historical Sim (250d)       0.0184   3.7797e-03      6.5643e-04                    9   0.0000       0.0249  0.5503    -3.4936           NaN               NaN       NaN
+Parametric Normal           0.0259   3.3231e-07      5.2206e-07                   15   0.2044       0.0199  0.9837    -3.2982           NaN               NaN       NaN
+EWMA RiskMetrics            0.0245   2.3439e-06      2.6886e-06                   12   0.0304       0.0192  0.6056    -3.6668           NaN               NaN       NaN
+Filtered Hist Sim           0.0143   1.1875e-01      1.7499e-01                    6   0.0000       0.0250  0.2794    -3.7124           NaN               NaN       NaN
+QNE-GAN (single)            0.0832   0.0000e+00      0.0000e+00                   26   0.9951       0.0114  6.8878  1193.0068        0.0043            6.7125     0.248
+[classical_altgd_s0] done -> C:\Users\mohit\Desktop\GenAI\results\finance\classical_altgd_s0

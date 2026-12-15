@@ -1,0 +1,31 @@
+
+===== attempt 1 started 2026-11-28 10:55:31 =====
+[classical11_extragradient_s1] data: {'train': '2008-04-01 .. 2017-12-29 (2457 days)', 'val': '2018-01-02 .. 2019-12-31 (503 days)', 'test': '2020-01-02 .. 2025-10-31 (1467 days)'}  filter=garch
+[classical11_extragradient_s1] G params=5768  D params=18433  device=cpu  optimizer=extragradient (rule extragrad, gamma 0)  latent_dim=11  threads=2
+[classical11_extragradient_s1]   step 250: loss_g=0.705 loss_d=1.377 |xi|^2=0.104 val_FZ0=818.7931 gap=33.485 (35s)
+[classical11_extragradient_s1]   step 500: loss_g=0.692 loss_d=1.376 |xi|^2=0.0428 val_FZ0=-3.9752 gap=33.320 (63s)
+[classical11_extragradient_s1]   step 750: loss_g=0.697 loss_d=1.384 |xi|^2=0.0424 val_FZ0=-3.8054 gap=25.363 (89s)
+[classical11_extragradient_s1]   step 1000: loss_g=0.709 loss_d=1.380 |xi|^2=0.0684 val_FZ0=-4.0513 gap=17.477 (117s)
+[classical11_extragradient_s1]   step 1250: loss_g=0.699 loss_d=1.383 |xi|^2=0.0179 val_FZ0=-2.8938 gap=17.022 (140s)
+[classical11_extragradient_s1]   step 1500: loss_g=0.696 loss_d=1.389 |xi|^2=0.0229 val_FZ0=-3.7386 gap=9.485 (167s)
+[classical11_extragradient_s1]   step 1750: loss_g=0.689 loss_d=1.388 |xi|^2=0.0312 val_FZ0=-4.0369 gap=8.987 (194s)
+[classical11_extragradient_s1]   step 2000: loss_g=0.691 loss_d=1.389 |xi|^2=0.0148 val_FZ0=-2.8304 gap=15.969 (214s)
+[classical11_extragradient_s1]   step 2250: loss_g=0.694 loss_d=1.386 |xi|^2=0.0201 val_FZ0=-4.0615 gap=0.335 (234s)
+[classical11_extragradient_s1]   step 2500: loss_g=0.671 loss_d=1.404 |xi|^2=0.0508 val_FZ0=-3.0480 gap=1.152 (254s)
+[classical11_extragradient_s1]   step 2750: loss_g=0.693 loss_d=1.384 |xi|^2=0.00497 val_FZ0=-2.1395 gap=0.207 (274s)
+[classical11_extragradient_s1]   step 3000: loss_g=0.698 loss_d=1.390 |xi|^2=0.0241 val_FZ0=-4.1493 gap=0.857 (294s)
+[classical11_extragradient_s1]   selected checkpoint: step 3000 (validation FZ0 -4.1493 at step 3000)
+[classical11_extragradient_s1] calibration (fitted on validation): QNE-GAN (single): x1.02
+[classical11_extragradient_s1]   [val] QNE-GAN (single): 503 days x 2000 scenarios in 3s
+[classical11_extragradient_s1]   [test] QNE-GAN (single): 1467 days x 2000 scenarios in 9s
+[classical11_extragradient_s1] test backtest:
+                               exc_rate_99  kupiec_p_99  christ_cc_p_99  max_exceptions_250d  pct_red  mean_var_99   es_z2     fz0  dm_p_vs_fhs
+model                                                                                                                                          
+Historical Sim (250d)               0.0184   3.7797e-03      6.5643e-04                    9   0.0000       0.0249  0.5503 -3.4936       0.1717
+Parametric Normal                   0.0259   3.3231e-07      5.2206e-07                   15   0.2044       0.0199  0.9837 -3.2982       0.1304
+EWMA RiskMetrics                    0.0245   2.3439e-06      2.6886e-06                   12   0.0304       0.0192  0.6056 -3.6668       0.4125
+Filtered Hist Sim                   0.0143   1.1875e-01      1.7499e-01                    6   0.0000       0.0250  0.2794 -3.7124          NaN
+QNE-GAN (single)                    0.0293   1.6234e-09      4.9422e-09                   17   0.2890       0.0179  9.5603  4.7281       0.2734
+QNE-GAN (single) (calibrated)       0.0273   4.2533e-08      8.8831e-08                   15   0.2373       0.0182  9.3979  4.7030       0.2748
+[classical11_extragradient_s1] done -> C:\Users\mohit\Desktop\GenAI\results/finance_v4\classical11_extragradient_s1 (346s)
+===== attempt 1 exit code 0 =====

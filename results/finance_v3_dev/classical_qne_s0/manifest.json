@@ -1,0 +1,35 @@
+{
+  "name": "classical_qne_s0",
+  "status": "finished",
+  "source": "local",
+  "code_version": "3.0.0",
+  "config_hash": "eb8e9d4f0634",
+  "started": "2026-11-18T09:08:28.394954+00:00",
+  "device": "cpu",
+  "versions": {
+    "python": "3.13.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch": "2.15.0",
+    "numpy": "2.5.1",
+    "scipy": "1.16.3",
+    "pandas": "2.3.3"
+  },
+  "finished": "2026-11-18T09:11:03.272204+00:00",
+  "error": null,
+  "data_sha256": "89f6f9414eb4eca5e8471ede750ee5b0dabc960a61b0d7ec2b1aefd7844962aa",
+  "data_summary": {
+    "train": "2008-04-01 .. 2017-12-29 (2457 days)",
+    "val": "2018-01-02 .. 2019-12-31 (503 days)",
+    "test": "2020-01-02 .. 2025-10-31 (1467 days)"
+  },
+  "seconds": 154.8773889541626,
+  "selected_step": 1250,
+  "best_val_fz0": -4.1172805955135825,
+  "train_seconds": 111.00712585449219,
+  "psro_support": 3,
+  "calibration": {
+    "QNE-GAN (single)": 0.8600000000000003,
+    "QNE-GAN (Nash mixture)": 1.720000000000001
+  },
+  "reevaluated": "2026-11-18T09:32:18.290892+00:00"
+}

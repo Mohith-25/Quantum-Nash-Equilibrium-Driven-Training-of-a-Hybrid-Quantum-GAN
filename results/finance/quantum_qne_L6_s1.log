@@ -1,0 +1,2 @@
+[quantum_qne_L6_s1] data: {'train': '2008-04-01 .. 2017-12-29 (2457 days)', 'val': '2018-01-02 .. 2019-12-31 (503 days)', 'test': '2020-01-02 .. 2025-10-31 (1467 days)'}  filter=garch
+[quantum_qne_L6_s1] G params=6360  D params=18433  device=cpu

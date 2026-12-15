@@ -1,0 +1,32 @@
+
+===== attempt 1 started 2026-11-28 11:05:36 =====
+[quantum6_alt_gda_s2] data: {'train': '2008-04-01 .. 2017-12-29 (2457 days)', 'val': '2018-01-02 .. 2019-12-31 (503 days)', 'test': '2020-01-02 .. 2025-10-31 (1467 days)'}  filter=garch
+[quantum6_alt_gda_s2] G params=5936  D params=18433  device=cpu  optimizer=alt_gda (rule altgd, gamma 0)  latent_dim=6  threads=2
+[quantum6_alt_gda_s2]   warning: 6 qubits < 8 assets; scenarios live on a 6-dimensional surface and some assets will be under-dispersed
+[quantum6_alt_gda_s2]   step 250: loss_g=0.647 loss_d=1.459 |xi|^2=0.218 val_FZ0=811.7527 gap=164.750 (26s)
+[quantum6_alt_gda_s2]   step 500: loss_g=0.686 loss_d=1.398 |xi|^2=0.0714 val_FZ0=-2.5866 gap=52.627 (52s)
+[quantum6_alt_gda_s2]   step 750: loss_g=0.721 loss_d=1.378 |xi|^2=0.0479 val_FZ0=825.8241 gap=31.018 (80s)
+[quantum6_alt_gda_s2]   step 1000: loss_g=0.682 loss_d=1.389 |xi|^2=0.00756 val_FZ0=6.7553 gap=31.111 (125s)
+[quantum6_alt_gda_s2]   step 1250: loss_g=0.684 loss_d=1.390 |xi|^2=0.0146 val_FZ0=-1.2992 gap=0.393 (196s)
+[quantum6_alt_gda_s2]   step 1500: loss_g=0.711 loss_d=1.376 |xi|^2=0.00954 val_FZ0=748.4329 gap=20.184 (258s)
+[quantum6_alt_gda_s2]   step 1750: loss_g=0.688 loss_d=1.394 |xi|^2=0.00566 val_FZ0=-3.3399 gap=0.329 (322s)
+[quantum6_alt_gda_s2]   step 2000: loss_g=0.699 loss_d=1.382 |xi|^2=0.0103 val_FZ0=216.6998 gap=7.672 (395s)
+[quantum6_alt_gda_s2]   step 2250: loss_g=0.691 loss_d=1.384 |xi|^2=0.028 val_FZ0=-3.9192 gap=0.573 (1375s)
+[quantum6_alt_gda_s2]   step 2500: loss_g=0.691 loss_d=1.389 |xi|^2=0.00121 val_FZ0=-4.0081 gap=0.225 (1447s)
+[quantum6_alt_gda_s2]   step 2750: loss_g=0.689 loss_d=1.388 |xi|^2=0.00151 val_FZ0=-3.7002 gap=0.242 (1489s)
+[quantum6_alt_gda_s2]   step 3000: loss_g=0.697 loss_d=1.387 |xi|^2=0.00316 val_FZ0=23.0731 gap=4.509 (1527s)
+[quantum6_alt_gda_s2]   selected checkpoint: step 2500 (validation FZ0 -4.0081 at step 2500)
+[quantum6_alt_gda_s2] calibration (fitted on validation): QNE-GAN (single): x1.11
+[quantum6_alt_gda_s2]   [val] QNE-GAN (single): 503 days x 2000 scenarios in 20s
+[quantum6_alt_gda_s2]   [test] QNE-GAN (single): 1467 days x 2000 scenarios in 63s
+[quantum6_alt_gda_s2] test backtest:
+                               exc_rate_99  kupiec_p_99  christ_cc_p_99  max_exceptions_250d  pct_red  mean_var_99   es_z2     fz0  dm_p_vs_fhs
+model                                                                                                                                          
+Historical Sim (250d)               0.0184   3.7797e-03      6.5643e-04                    9   0.0000       0.0249  0.5503 -3.4936       0.1717
+Parametric Normal                   0.0259   3.3231e-07      5.2206e-07                   15   0.2044       0.0199  0.9837 -3.2982       0.1304
+EWMA RiskMetrics                    0.0245   2.3439e-06      2.6886e-06                   12   0.0304       0.0192  0.6056 -3.6668       0.4125
+Filtered Hist Sim                   0.0143   1.1875e-01      1.7499e-01                    6   0.0000       0.0250  0.2794 -3.7124          NaN
+QNE-GAN (single)                    0.0252   8.9418e-07      1.2050e-06                   16   0.0534       0.0202  2.7027 -1.6199       0.1728
+QNE-GAN (single) (calibrated)       0.0198   9.0702e-04      1.2952e-03                   13   0.0493       0.0224  2.0831 -1.8678       0.1814
+[quantum6_alt_gda_s2] done -> C:\Users\mohit\Desktop\GenAI\results/finance_v4\quantum6_alt_gda_s2 (1643s)
+===== attempt 1 exit code 0 =====

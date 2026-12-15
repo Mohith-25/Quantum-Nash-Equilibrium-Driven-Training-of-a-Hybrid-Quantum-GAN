@@ -1,0 +1,2 @@
+[quantum_qne_s0] data: {'train': '2008-02-01 .. 2017-12-29 (2497 days)', 'val': '2018-01-02 .. 2019-12-31 (503 days)', 'test': '2020-01-02 .. 2025-10-31 (1467 days)'}
+[quantum_qne_s0] G params=5760  D params=18177

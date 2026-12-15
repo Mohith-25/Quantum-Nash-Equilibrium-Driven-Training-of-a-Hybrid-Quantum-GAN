@@ -1,0 +1,3 @@
+[quantum_qne_nofilter_s1] data: {'train': '2008-04-01 .. 2017-12-29 (2457 days)', 'val': '2018-01-02 .. 2019-12-31 (503 days)', 'test': '2020-01-02 .. 2025-10-31 (1467 days)'}  filter=none
+[quantum_qne_nofilter_s1] G params=6248  D params=18433  device=cpu
+[quantum_qne_nofilter_s1]   step 250: loss_g=0.702 loss_d=1.386 |xi|^2=0.0137 val_FZ0=364.1780 gap=45.898 (187s)

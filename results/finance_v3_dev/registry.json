@@ -1,0 +1,53 @@
+{
+  "updated": "2026-11-18T09:35:40.989066+00:00",
+  "runs": [
+    {
+      "run": "classical_qne_s0",
+      "run_dir": "C:\\Users\\mohit\\Desktop\\GenAI\\results/finance_v3_dev\\classical_qne_s0",
+      "status": "finished",
+      "source": "local",
+      "started": "2026-11-18T09:08:28.394954+00:00",
+      "seconds": 154.8773889541626,
+      "config_hash": "eb8e9d4f0634",
+      "code_version": "3.0.0",
+      "data_sha256": "89f6f9414eb4eca5e8471ede750ee5b0dabc960a61b0d7ec2b1aefd7844962aa",
+      "error": null,
+      "seed": 0,
+      "generator": "classical",
+      "method": "extragrad",
+      "gamma": 0.1,
+      "psro": true,
+      "filter": "garch",
+      "n_qubits": 6,
+      "n_layers": 4,
+      "shots": 0,
+      "noise_p": 0.0,
+      "selected_step": 1250,
+      "has_model": true
+    },
+    {
+      "run": "quantum_qne_s0",
+      "run_dir": "C:\\Users\\mohit\\Desktop\\GenAI\\results/finance_v3_dev\\quantum_qne_s0",
+      "status": "finished",
+      "source": "local",
+      "started": "2026-11-18T09:08:28.394954+00:00",
+      "seconds": 986.1622064113617,
+      "config_hash": "a3cce3243b12",
+      "code_version": "3.0.0",
+      "data_sha256": "89f6f9414eb4eca5e8471ede750ee5b0dabc960a61b0d7ec2b1aefd7844962aa",
+      "error": null,
+      "seed": 0,
+      "generator": "quantum",
+      "method": "extragrad",
+      "gamma": 0.1,
+      "psro": true,
+      "filter": "garch",
+      "n_qubits": 6,
+      "n_layers": 4,
+      "shots": 0,
+      "noise_p": 0.0,
+      "selected_step": 750,
+      "has_model": true
+    }
+  ]
+}

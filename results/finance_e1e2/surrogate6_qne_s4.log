@@ -1,0 +1,42 @@
+
+===== attempt 1 started 2026-12-03 11:16:11 =====
+[surrogate6_qne_s4] data: {'train': '2008-04-01 .. 2017-12-29 (2457 days)', 'val': '2018-01-02 .. 2019-12-31 (503 days)', 'test': '2020-01-02 .. 2025-10-31 (1467 days)'}  filter=garch
+[surrogate6_qne_s4] G params=5874  D params=18433  device=cpu  optimizer=qne (rule extragrad, gamma 0.1)  latent_dim=6  threads=2
+[surrogate6_qne_s4]   step 250: loss_g=0.695 loss_d=1.384 |xi|^2=0.0146 val_FZ0=100.9804 gap=26.078 (23s)
+[surrogate6_qne_s4]   step 500: loss_g=0.688 loss_d=1.392 |xi|^2=0.00802 val_FZ0=-4.0129 gap=15.456 (42s)
+[surrogate6_qne_s4]   step 750: loss_g=0.676 loss_d=1.400 |xi|^2=0.0182 val_FZ0=-4.0885 gap=21.223 (63s)
+[surrogate6_qne_s4]   step 1000: loss_g=0.687 loss_d=1.394 |xi|^2=0.00627 val_FZ0=-3.9971 gap=5.644 (81s)
+[surrogate6_qne_s4]   step 1250: loss_g=0.682 loss_d=1.393 |xi|^2=0.00983 val_FZ0=16.8260 gap=13.427 (97s)
+[surrogate6_qne_s4]   step 1500: loss_g=0.701 loss_d=1.381 |xi|^2=0.00471 val_FZ0=-3.3405 gap=5.883 (114s)
+[surrogate6_qne_s4]   step 1750: loss_g=0.693 loss_d=1.376 |xi|^2=0.00352 val_FZ0=-1.4617 gap=13.369 (129s)
+[surrogate6_qne_s4]   step 2000: loss_g=0.690 loss_d=1.387 |xi|^2=0.00543 val_FZ0=-4.0154 gap=0.266 (146s)
+[surrogate6_qne_s4]   step 2250: loss_g=0.701 loss_d=1.383 |xi|^2=0.00751 val_FZ0=425.3493 gap=0.514 (160s)
+[surrogate6_qne_s4]   step 2500: loss_g=0.692 loss_d=1.388 |xi|^2=0.00138 val_FZ0=-3.9820 gap=0.182 (177s)
+[surrogate6_qne_s4]   step 2750: loss_g=0.693 loss_d=1.384 |xi|^2=0.00194 val_FZ0=-3.9646 gap=6.369 (191s)
+[surrogate6_qne_s4]   step 3000: loss_g=0.688 loss_d=1.390 |xi|^2=0.00584 val_FZ0=-4.0476 gap=1.368 (209s)
+[surrogate6_qne_s4]   selected checkpoint: step 750 (validation FZ0 -4.0885 at step 750)
+[surrogate6_qne_s4] PSRO: initial population 6 G x 6 D (payoffs on validation)
+[surrogate6_qne_s4]   PSRO it=1: best-response G rejected by sanity gate (scale ratio 1.8e+03)
+[surrogate6_qne_s4]   PSRO it=1  exploitability=19.2292  value=-1.3864  support G=3/6 D=3/7
+[surrogate6_qne_s4]   PSRO it=2  exploitability=0.3401  value=-1.3831  support G=4/7 D=4/8
+[surrogate6_qne_s4]   PSRO it=3: best-response G rejected by sanity gate (scale ratio 124)
+[surrogate6_qne_s4]   PSRO it=3  exploitability=13.9849  value=-1.3157  support G=3/7 D=3/9
+[surrogate6_qne_s4]   PSRO it=4  exploitability=12.2629  value=-1.3888  support G=2/8 D=2/10
+[surrogate6_qne_s4] calibration (fitted on validation): QNE-GAN (single): x1.09, QNE-GAN (Nash mixture): x0.50
+[surrogate6_qne_s4]   [val] QNE-GAN (single): 503 days x 2000 scenarios in 1s
+[surrogate6_qne_s4]   [val] QNE-GAN (Nash mixture): 503 days x 2000 scenarios in 2s
+[surrogate6_qne_s4]   [test] QNE-GAN (single): 1467 days x 2000 scenarios in 4s
+[surrogate6_qne_s4]   [test] QNE-GAN (Nash mixture): 1467 days x 2000 scenarios in 4s
+[surrogate6_qne_s4] test backtest:
+                                     exc_rate_99  kupiec_p_99  christ_cc_p_99  max_exceptions_250d  pct_red  mean_var_99      es_z2        fz0  dm_p_vs_fhs
+model                                                                                                                                                      
+Historical Sim (250d)                     0.0184   3.7797e-03      6.5643e-04                    9   0.0000       0.0249     0.5503    -3.4936       0.1717
+Parametric Normal                         0.0259   3.3231e-07      5.2206e-07                   15   0.2044       0.0199     0.9837    -3.2982       0.1304
+EWMA RiskMetrics                          0.0245   2.3439e-06      2.6886e-06                   12   0.0304       0.0192     0.6056    -3.6668       0.4125
+Filtered Hist Sim                         0.0143   1.1875e-01      1.7499e-01                    6   0.0000       0.0250     0.2794    -3.7124          NaN
+QNE-GAN (single)                          0.0211   1.9161e-04      8.7821e-04                    7   0.0000       0.0188     0.5191    -3.7846       0.1239
+QNE-GAN (single) (calibrated)             0.0157   4.3559e-02      8.7571e-02                    6   0.0000       0.0205     0.1425    -3.8093       0.0270
+QNE-GAN (Nash mixture)                    0.9189   0.0000e+00      0.0000e+00                  237   1.0000      -0.0136  1181.9780  1155.8262       0.0000
+QNE-GAN (Nash mixture) (calibrated)       0.7553   0.0000e+00      0.0000e+00                  207   1.0000      -0.0068  1181.9780  1155.8262       0.0000
+[surrogate6_qne_s4] done -> C:\Users\mohit\Desktop\GenAI\results/finance_e1e2\surrogate6_qne_s4 (285s)
+===== attempt 1 exit code 0 =====

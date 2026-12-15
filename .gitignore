@@ -12,3 +12,4 @@ results/grid.log
 data/
 *.egg-info/
 ~$*
+.claude/

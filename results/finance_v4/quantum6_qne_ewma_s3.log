@@ -1,0 +1,23 @@
+
+===== attempt 1 started 2026-11-30 08:11:57 =====
+[quantum6_qne_ewma_s3] data: {'train': '2008-04-01 .. 2017-12-29 (2457 days)', 'val': '2018-01-02 .. 2019-12-31 (503 days)', 'test': '2020-01-02 .. 2025-10-31 (1467 days)'}  filter=ewma
+[quantum6_qne_ewma_s3] G params=5936  D params=18433  device=cpu  optimizer=qne (rule extragrad, gamma 0.1)  latent_dim=6  threads=2
+[quantum6_qne_ewma_s3]   warning: 6 qubits < 8 assets; scenarios live on a 6-dimensional surface and some assets will be under-dispersed
+[quantum6_qne_ewma_s3]   step 250: loss_g=0.688 loss_d=1.387 |xi|^2=0.00744 val_FZ0=-3.0545 gap=60.645 (338s)
+[quantum6_qne_ewma_s3]   step 500: loss_g=0.684 loss_d=1.390 |xi|^2=0.0123 val_FZ0=-3.9624 gap=44.169 (546s)
+[quantum6_qne_ewma_s3]   step 750: loss_g=0.706 loss_d=1.375 |xi|^2=0.0381 val_FZ0=1.8879 gap=43.734 (785s)
+[quantum6_qne_ewma_s3]   step 1000: loss_g=0.702 loss_d=1.380 |xi|^2=0.0155 val_FZ0=822.5384 gap=58.796 (1017s)
+[quantum6_qne_ewma_s3]   step 1250: loss_g=0.691 loss_d=1.387 |xi|^2=0.00182 val_FZ0=-1.2848 gap=5.304 (1270s)
+[quantum6_qne_ewma_s3]   step 1500: loss_g=0.694 loss_d=1.387 |xi|^2=0.00978 val_FZ0=-4.0177 gap=15.095 (1471s)
+[quantum6_qne_ewma_s3]   step 1750: loss_g=0.692 loss_d=1.387 |xi|^2=0.00189 val_FZ0=-0.8513 gap=2.556 (1716s)
+[quantum6_qne_ewma_s3]   step 2000: loss_g=0.692 loss_d=1.387 |xi|^2=0.00592 val_FZ0=-2.9582 gap=6.206 (2102s)
+[quantum6_qne_ewma_s3]   step 2250: loss_g=0.692 loss_d=1.387 |xi|^2=0.00241 val_FZ0=-3.5493 gap=6.577 (2384s)
+[quantum6_qne_ewma_s3]   step 2500: loss_g=0.692 loss_d=1.388 |xi|^2=0.00534 val_FZ0=-3.9696 gap=6.495 (2656s)
+[quantum6_qne_ewma_s3]   step 2750: loss_g=0.692 loss_d=1.387 |xi|^2=0.00126 val_FZ0=22.3990 gap=1.000 (2936s)
+[quantum6_qne_ewma_s3]   step 3000: loss_g=0.693 loss_d=1.386 |xi|^2=0.00489 val_FZ0=14.8192 gap=3.486 (3334s)
+[quantum6_qne_ewma_s3]   selected checkpoint: step 1500 (validation FZ0 -4.0177 at step 1500)
+[quantum6_qne_ewma_s3] PSRO: initial population 6 G x 6 D (payoffs on validation)
+[quantum6_qne_ewma_s3]   PSRO it=1: best-response G rejected by sanity gate (scale ratio 62.1)
+[quantum6_qne_ewma_s3]   PSRO it=1  exploitability=0.9637  value=-1.3854  support G=5/6 D=5/7
+[quantum6_qne_ewma_s3]   PSRO it=2: best-response G rejected by sanity gate (scale ratio 36.9)
+[quantum6_qne_ewma_s3]   PSRO it=2  exploitability=0.6788  value=-1.3850  support G=4/6 D=4/8

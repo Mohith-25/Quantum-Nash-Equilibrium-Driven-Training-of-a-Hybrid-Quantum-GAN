@@ -1,0 +1,8 @@
+
+===== attempt 1 started 2026-11-30 08:59:06 =====
+[quantum6_qne_noise1pct_s3] data: {'train': '2008-04-01 .. 2017-12-29 (2457 days)', 'val': '2018-01-02 .. 2019-12-31 (503 days)', 'test': '2020-01-02 .. 2025-10-31 (1467 days)'}  filter=garch
+[quantum6_qne_noise1pct_s3] G params=5936  D params=18433  device=cpu  optimizer=qne (rule extragrad, gamma 0.1)  latent_dim=6  threads=2
+[quantum6_qne_noise1pct_s3]   warning: 6 qubits < 8 assets; scenarios live on a 6-dimensional surface and some assets will be under-dispersed
+[quantum6_qne_noise1pct_s3]   step 250: loss_g=0.699 loss_d=1.382 |xi|^2=0.0121 val_FZ0=-2.1908 gap=30.293 (382s)
+[quantum6_qne_noise1pct_s3]   step 500: loss_g=0.693 loss_d=1.387 |xi|^2=0.00998 val_FZ0=-3.2649 gap=16.442 (763s)
+[quantum6_qne_noise1pct_s3]   step 750: loss_g=0.693 loss_d=1.388 |xi|^2=0.00875 val_FZ0=24.7342 gap=1.371 (1008s)

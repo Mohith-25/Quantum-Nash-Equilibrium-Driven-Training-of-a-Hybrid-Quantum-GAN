@@ -1,0 +1,31 @@
+
+===== attempt 1 started 2026-11-28 10:51:17 =====
+[classical11_optimistic_s1] data: {'train': '2008-04-01 .. 2017-12-29 (2457 days)', 'val': '2018-01-02 .. 2019-12-31 (503 days)', 'test': '2020-01-02 .. 2025-10-31 (1467 days)'}  filter=garch
+[classical11_optimistic_s1] G params=5768  D params=18433  device=cpu  optimizer=optimistic (rule optimistic, gamma 0)  latent_dim=11  threads=2
+[classical11_optimistic_s1]   step 250: loss_g=0.686 loss_d=1.382 |xi|^2=0.0628 val_FZ0=161.9774 gap=38.512 (13s)
+[classical11_optimistic_s1]   step 500: loss_g=0.697 loss_d=1.379 |xi|^2=0.0615 val_FZ0=2.2461 gap=31.419 (26s)
+[classical11_optimistic_s1]   step 750: loss_g=0.682 loss_d=1.389 |xi|^2=0.0785 val_FZ0=-3.7637 gap=23.948 (37s)
+[classical11_optimistic_s1]   step 1000: loss_g=0.690 loss_d=1.378 |xi|^2=0.0259 val_FZ0=-4.0477 gap=19.954 (49s)
+[classical11_optimistic_s1]   step 1250: loss_g=0.690 loss_d=1.392 |xi|^2=0.0816 val_FZ0=21.9939 gap=13.345 (62s)
+[classical11_optimistic_s1]   step 1500: loss_g=0.690 loss_d=1.386 |xi|^2=0.0306 val_FZ0=-4.0190 gap=0.494 (76s)
+[classical11_optimistic_s1]   step 1750: loss_g=0.691 loss_d=1.388 |xi|^2=0.0169 val_FZ0=-3.9223 gap=13.959 (90s)
+[classical11_optimistic_s1]   step 2000: loss_g=0.682 loss_d=1.376 |xi|^2=0.0476 val_FZ0=-3.0383 gap=19.279 (103s)
+[classical11_optimistic_s1]   step 2250: loss_g=0.697 loss_d=1.383 |xi|^2=0.0183 val_FZ0=-2.3389 gap=16.420 (116s)
+[classical11_optimistic_s1]   step 2500: loss_g=0.700 loss_d=1.386 |xi|^2=0.0792 val_FZ0=-3.4902 gap=2.057 (132s)
+[classical11_optimistic_s1]   step 2750: loss_g=0.700 loss_d=1.370 |xi|^2=0.151 val_FZ0=-2.8301 gap=19.000 (148s)
+[classical11_optimistic_s1]   step 3000: loss_g=0.688 loss_d=1.390 |xi|^2=0.0382 val_FZ0=-3.9764 gap=15.873 (169s)
+[classical11_optimistic_s1]   selected checkpoint: step 1000 (validation FZ0 -4.0477 at step 1000)
+[classical11_optimistic_s1] calibration (fitted on validation): QNE-GAN (single): x0.95
+[classical11_optimistic_s1]   [val] QNE-GAN (single): 503 days x 2000 scenarios in 3s
+[classical11_optimistic_s1]   [test] QNE-GAN (single): 1467 days x 2000 scenarios in 9s
+[classical11_optimistic_s1] test backtest:
+                               exc_rate_99  kupiec_p_99  christ_cc_p_99  max_exceptions_250d  pct_red  mean_var_99   es_z2     fz0  dm_p_vs_fhs
+model                                                                                                                                          
+Historical Sim (250d)               0.0184   3.7797e-03      6.5643e-04                    9   0.0000       0.0249  0.5503 -3.4936       0.1717
+Parametric Normal                   0.0259   3.3231e-07      5.2206e-07                   15   0.2044       0.0199  0.9837 -3.2982       0.1304
+EWMA RiskMetrics                    0.0245   2.3439e-06      2.6886e-06                   12   0.0304       0.0192  0.6056 -3.6668       0.4125
+Filtered Hist Sim                   0.0143   1.1875e-01      1.7499e-01                    6   0.0000       0.0250  0.2794 -3.7124          NaN
+QNE-GAN (single)                    0.0266   1.2038e-07      2.1883e-07                   14   0.1872       0.0176  1.1469 -3.5448       0.2917
+QNE-GAN (single) (calibrated)       0.0293   1.6234e-09      4.9422e-09                   14   0.2011       0.0167  1.5370 -3.4756       0.1678
+[classical11_optimistic_s1] done -> C:\Users\mohit\Desktop\GenAI\results/finance_v4\classical11_optimistic_s1 (220s)
+===== attempt 1 exit code 0 =====

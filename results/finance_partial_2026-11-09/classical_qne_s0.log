@@ -1,0 +1,10 @@
+[classical_qne_s0] data: {'train': '2008-02-01 .. 2017-12-29 (2497 days)', 'val': '2018-01-02 .. 2019-12-31 (503 days)', 'test': '2020-01-02 .. 2025-10-31 (1467 days)'}
+[classical_qne_s0] G params=5640  D params=18177
+[classical_qne_s0]   step 500: loss_g=0.699 loss_d=1.392 |xi|^2=0.0307 duality_gap=35.2638 (84s)
+[classical_qne_s0]   step 1000: loss_g=0.689 loss_d=1.385 |xi|^2=0.0162 duality_gap=31.2102 (153s)
+[classical_qne_s0]   step 1500: loss_g=0.695 loss_d=1.392 |xi|^2=0.0249 duality_gap=6.3050 (204s)
+[classical_qne_s0]   step 2000: loss_g=0.687 loss_d=1.393 |xi|^2=0.0326 duality_gap=26.6111 (234s)
+[classical_qne_s0]   step 2500: loss_g=0.706 loss_d=1.385 |xi|^2=0.0196 duality_gap=8.6081 (267s)
+[classical_qne_s0]   step 3000: loss_g=0.696 loss_d=1.389 |xi|^2=0.017 duality_gap=12.4832 (337s)
+[classical_qne_s0] PSRO: initial population 6 x 6 from training checkpoints
+[classical_qne_s0]   PSRO it=1  exploitability=2.3370  value=-1.3910  support G=2/7 D=2/7

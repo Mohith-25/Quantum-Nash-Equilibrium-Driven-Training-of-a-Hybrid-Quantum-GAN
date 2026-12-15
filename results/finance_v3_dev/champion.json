@@ -1,0 +1,41 @@
+{
+  "run": "classical_qne_s0",
+  "model": "QNE-GAN (Nash mixture) (calibrated)",
+  "run_dir": "C:\\Users\\mohit\\Desktop\\GenAI\\results/finance_v3_dev\\classical_qne_s0",
+  "passed_validation_backtest": true,
+  "rule": "lowest validation FZ0 among GAN models that pass Kupiec (p > 0.05), have no red-zone window and keep every asset's 99% exception rate at or below 3% on validation",
+  "validation": {
+    "exc_rate_99": 0.0139165009940357,
+    "kupiec_p_99": 0.4045818048267294,
+    "christ_cc_p_99": 0.6399749637019678,
+    "max_exceptions_250d": 5.0,
+    "pct_red": 0.0,
+    "mean_var_99": 0.0159321799256143,
+    "mean_es": 0.016093832805061,
+    "es_z2": 0.0179346381723077,
+    "fz0": -4.151058811076417,
+    "dm_stat_vs_fhs": -1.9726895988080293,
+    "dm_p_vs_fhs": 0.0485309377140454,
+    "asset_exc_99_max": 0.0218687872763419,
+    "asset_kupiec_pass_frac": 0.5
+  },
+  "test": {
+    "exc_rate_99": 0.0143149284253578,
+    "kupiec_p_99": 0.1187463185574879,
+    "christ_cc_p_99": 0.1749919538644144,
+    "max_exceptions_250d": 9.0,
+    "pct_red": 0.0,
+    "mean_var_99": 0.0239968666075163,
+    "mean_es": 0.0241326107423426,
+    "es_z2": 0.3777414160307806,
+    "fz0": -3.4726434292468347,
+    "dm_stat_vs_fhs": 2.376727506894652,
+    "dm_p_vs_fhs": 0.0174669862441216,
+    "asset_exc_99_max": 0.0279481935923653,
+    "asset_kupiec_pass_frac": 0.25
+  },
+  "validation_fhs_fz0": -3.956008426552271,
+  "n_candidates": 8,
+  "n_passing": 2,
+  "selected_at": "2026-11-18T09:35:40.988220+00:00"
+}

@@ -1,0 +1,40 @@
+
+===== attempt 1 started 2026-11-30 03:43:32 =====
+[classical11_qne_fz0psro_s4] data: {'train': '2008-04-01 .. 2017-12-29 (2457 days)', 'val': '2018-01-02 .. 2019-12-31 (503 days)', 'test': '2020-01-02 .. 2025-10-31 (1467 days)'}  filter=garch
+[classical11_qne_fz0psro_s4] G params=5768  D params=18433  device=cpu  optimizer=qne (rule extragrad, gamma 0.1)  latent_dim=11  threads=2
+[classical11_qne_fz0psro_s4]   step 250: loss_g=0.687 loss_d=1.391 |xi|^2=0.00332 val_FZ0=-3.4286 gap=7.857 (27s)
+[classical11_qne_fz0psro_s4]   step 500: loss_g=0.680 loss_d=1.393 |xi|^2=0.0172 val_FZ0=1.7509 gap=15.019 (49s)
+[classical11_qne_fz0psro_s4]   step 750: loss_g=0.697 loss_d=1.392 |xi|^2=0.0363 val_FZ0=-4.0202 gap=3.453 (68s)
+[classical11_qne_fz0psro_s4]   step 1000: loss_g=0.693 loss_d=1.383 |xi|^2=0.00393 val_FZ0=7.0950 gap=2.501 (88s)
+[classical11_qne_fz0psro_s4]   step 1250: loss_g=0.689 loss_d=1.390 |xi|^2=0.00425 val_FZ0=-1.7918 gap=0.262 (113s)
+[classical11_qne_fz0psro_s4]   step 1500: loss_g=0.694 loss_d=1.388 |xi|^2=0.00189 val_FZ0=-4.0442 gap=0.267 (143s)
+[classical11_qne_fz0psro_s4]   step 1750: loss_g=0.692 loss_d=1.385 |xi|^2=0.001 val_FZ0=-1.3469 gap=1.488 (175s)
+[classical11_qne_fz0psro_s4]   step 2000: loss_g=0.697 loss_d=1.385 |xi|^2=0.00506 val_FZ0=-4.0191 gap=0.345 (200s)
+[classical11_qne_fz0psro_s4]   step 2250: loss_g=0.695 loss_d=1.387 |xi|^2=0.00206 val_FZ0=-3.8179 gap=0.839 (225s)
+[classical11_qne_fz0psro_s4]   step 2500: loss_g=0.695 loss_d=1.384 |xi|^2=0.00141 val_FZ0=-3.9721 gap=3.398 (257s)
+[classical11_qne_fz0psro_s4]   step 2750: loss_g=0.694 loss_d=1.385 |xi|^2=0.00202 val_FZ0=6.6160 gap=2.270 (279s)
+[classical11_qne_fz0psro_s4]   step 3000: loss_g=0.693 loss_d=1.387 |xi|^2=0.00451 val_FZ0=-4.1309 gap=0.579 (295s)
+[classical11_qne_fz0psro_s4]   selected checkpoint: step 3000 (validation FZ0 -4.1309 at step 3000)
+[classical11_qne_fz0psro_s4] PSRO: initial population 6 G x 6 D (payoffs on validation)
+[classical11_qne_fz0psro_s4]   PSRO it=1  exploitability=0.0000  value=-3.4782  support G=1/7 D=1/7
+[classical11_qne_fz0psro_s4]   PSRO it=2  exploitability=0.0000  value=-3.4782  support G=1/8 D=1/8
+[classical11_qne_fz0psro_s4]   PSRO it=3  exploitability=0.0000  value=-3.4782  support G=1/9 D=1/9
+[classical11_qne_fz0psro_s4]   PSRO it=4  exploitability=0.0000  value=-3.4782  support G=1/10 D=1/10
+[classical11_qne_fz0psro_s4] calibration (fitted on validation): QNE-GAN (single): x0.94, QNE-GAN (Nash mixture): x0.98
+[classical11_qne_fz0psro_s4]   [val] QNE-GAN (single): 503 days x 2000 scenarios in 1s
+[classical11_qne_fz0psro_s4]   [val] QNE-GAN (Nash mixture): 503 days x 2000 scenarios in 2s
+[classical11_qne_fz0psro_s4]   [test] QNE-GAN (single): 1467 days x 2000 scenarios in 4s
+[classical11_qne_fz0psro_s4]   [test] QNE-GAN (Nash mixture): 1467 days x 2000 scenarios in 5s
+[classical11_qne_fz0psro_s4] test backtest:
+                                     exc_rate_99  kupiec_p_99  christ_cc_p_99  max_exceptions_250d  pct_red  mean_var_99   es_z2     fz0  dm_p_vs_fhs
+model                                                                                                                                                
+Historical Sim (250d)                     0.0184   3.7797e-03      6.5643e-04                    9   0.0000       0.0249  0.5503 -3.4936       0.1717
+Parametric Normal                         0.0259   3.3231e-07      5.2206e-07                   15   0.2044       0.0199  0.9837 -3.2982       0.1304
+EWMA RiskMetrics                          0.0245   2.3439e-06      2.6886e-06                   12   0.0304       0.0192  0.6056 -3.6668       0.4125
+Filtered Hist Sim                         0.0143   1.1875e-01      1.7499e-01                    6   0.0000       0.0250  0.2794 -3.7124          NaN
+QNE-GAN (single)                          0.0184   3.7797e-03      1.2290e-02                    8   0.0000       0.0186  0.6594 -3.7458       0.6422
+QNE-GAN (single) (calibrated)             0.0259   3.3231e-07      1.4325e-06                   11   0.1281       0.0175  1.0173 -3.6942       0.8254
+QNE-GAN (Nash mixture)                    0.0198   9.0702e-04      1.2952e-03                    9   0.0000       0.0186  0.6354 -3.7397       0.6991
+QNE-GAN (Nash mixture) (calibrated)       0.0218   8.4126e-05      1.8604e-04                    9   0.0000       0.0182  0.7816 -3.7251       0.8628
+[classical11_qne_fz0psro_s4] done -> C:\Users\mohit\Desktop\GenAI\results/finance_v4\classical11_qne_fz0psro_s4 (373s)
+===== attempt 1 exit code 0 =====

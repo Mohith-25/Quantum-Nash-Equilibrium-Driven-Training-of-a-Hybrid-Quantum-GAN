@@ -1,0 +1,31 @@
+
+===== attempt 1 started 2026-11-30 07:16:27 =====
+[quantum6_qne_L6_s2] data: {'train': '2008-04-01 .. 2017-12-29 (2457 days)', 'val': '2018-01-02 .. 2019-12-31 (503 days)', 'test': '2020-01-02 .. 2025-10-31 (1467 days)'}  filter=garch
+[quantum6_qne_L6_s2] G params=6020  D params=18433  device=cpu  optimizer=qne (rule extragrad, gamma 0.1)  latent_dim=6  threads=2
+[quantum6_qne_L6_s2]   warning: 6 qubits < 8 assets; scenarios live on a 6-dimensional surface and some assets will be under-dispersed
+[quantum6_qne_L6_s2]   step 250: loss_g=0.695 loss_d=1.384 |xi|^2=0.0242 val_FZ0=83.6034 gap=44.146 (391s)
+[quantum6_qne_L6_s2]   step 500: loss_g=0.700 loss_d=1.388 |xi|^2=0.00377 val_FZ0=-3.8171 gap=41.027 (689s)
+[quantum6_qne_L6_s2]   step 750: loss_g=0.689 loss_d=1.393 |xi|^2=0.00611 val_FZ0=-3.5882 gap=3.099 (1180s)
+[quantum6_qne_L6_s2]   step 1000: loss_g=0.682 loss_d=1.400 |xi|^2=0.0258 val_FZ0=62.6513 gap=10.381 (1922s)
+[quantum6_qne_L6_s2]   step 1250: loss_g=0.694 loss_d=1.388 |xi|^2=0.00951 val_FZ0=77.2840 gap=2.571 (2621s)
+[quantum6_qne_L6_s2]   step 1500: loss_g=0.690 loss_d=1.390 |xi|^2=0.00842 val_FZ0=2.5185 gap=7.700 (3395s)
+[quantum6_qne_L6_s2]   step 1750: loss_g=0.691 loss_d=1.389 |xi|^2=0.00227 val_FZ0=-3.1476 gap=8.759 (3796s)
+[quantum6_qne_L6_s2]   step 2000: loss_g=0.696 loss_d=1.385 |xi|^2=0.0027 val_FZ0=-3.0122 gap=11.532 (4133s)
+[quantum6_qne_L6_s2]   step 2250: loss_g=0.689 loss_d=1.385 |xi|^2=0.00265 val_FZ0=-3.7674 gap=11.223 (4412s)
+[quantum6_qne_L6_s2]   step 2500: loss_g=0.700 loss_d=1.384 |xi|^2=0.00502 val_FZ0=-4.1092 gap=5.063 (4737s)
+[quantum6_qne_L6_s2]   step 2750: loss_g=0.692 loss_d=1.387 |xi|^2=0.0018 val_FZ0=-4.1036 gap=1.277 (5124s)
+[quantum6_qne_L6_s2]   step 3000: loss_g=0.691 loss_d=1.387 |xi|^2=0.00168 val_FZ0=-4.0775 gap=3.698 (5688s)
+[quantum6_qne_L6_s2]   selected checkpoint: step 2500 (validation FZ0 -4.1092 at step 2500)
+[quantum6_qne_L6_s2] PSRO: initial population 6 G x 6 D (payoffs on validation)
+[quantum6_qne_L6_s2]   PSRO it=1: best-response G rejected by sanity gate (scale ratio 733)
+[quantum6_qne_L6_s2]   PSRO it=1  exploitability=9.0051  value=-1.3853  support G=4/6 D=4/7
+[quantum6_qne_L6_s2]   PSRO it=2: best-response G rejected by sanity gate (scale ratio 720)
+[quantum6_qne_L6_s2]   PSRO it=2  exploitability=9.0861  value=-1.3842  support G=4/6 D=4/8
+[quantum6_qne_L6_s2]   PSRO it=3: best-response G rejected by sanity gate (scale ratio 400)
+[quantum6_qne_L6_s2]   PSRO it=3  exploitability=20.3980  value=-1.3171  support G=2/6 D=2/9
+[quantum6_qne_L6_s2]   PSRO it=4: best-response G rejected by sanity gate (scale ratio 14.4)
+[quantum6_qne_L6_s2]   PSRO it=4  exploitability=13.1661  value=-1.3141  support G=3/6 D=3/10
+[quantum6_qne_L6_s2] calibration (fitted on validation): QNE-GAN (single): x1.10, QNE-GAN (Nash mixture): x1.15
+[quantum6_qne_L6_s2]   [val] QNE-GAN (single): 503 days x 2000 scenarios in 48s
+[quantum6_qne_L6_s2]   [val] QNE-GAN (Nash mixture): 503 days x 2000 scenarios in 62s
+[quantum6_qne_L6_s2]   [test] QNE-GAN (single): 1467 days x 2000 scenarios in 115s

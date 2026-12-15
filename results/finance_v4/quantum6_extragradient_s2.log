@@ -1,0 +1,32 @@
+
+===== attempt 1 started 2026-11-28 11:01:53 =====
+[quantum6_extragradient_s2] data: {'train': '2008-04-01 .. 2017-12-29 (2457 days)', 'val': '2018-01-02 .. 2019-12-31 (503 days)', 'test': '2020-01-02 .. 2025-10-31 (1467 days)'}  filter=garch
+[quantum6_extragradient_s2] G params=5936  D params=18433  device=cpu  optimizer=extragradient (rule extragrad, gamma 0)  latent_dim=6  threads=2
+[quantum6_extragradient_s2]   warning: 6 qubits < 8 assets; scenarios live on a 6-dimensional surface and some assets will be under-dispersed
+[quantum6_extragradient_s2]   step 250: loss_g=0.673 loss_d=1.420 |xi|^2=0.157 val_FZ0=821.4494 gap=87.969 (73s)
+[quantum6_extragradient_s2]   step 500: loss_g=0.706 loss_d=1.381 |xi|^2=0.0811 val_FZ0=16.6477 gap=6.126 (108s)
+[quantum6_extragradient_s2]   step 750: loss_g=0.695 loss_d=1.395 |xi|^2=0.185 val_FZ0=200.0667 gap=62.314 (135s)
+[quantum6_extragradient_s2]   step 1000: loss_g=0.661 loss_d=1.407 |xi|^2=0.163 val_FZ0=-4.0597 gap=72.068 (161s)
+[quantum6_extragradient_s2]   step 1250: loss_g=0.689 loss_d=1.381 |xi|^2=0.0423 val_FZ0=78.8414 gap=12.717 (188s)
+[quantum6_extragradient_s2]   step 1500: loss_g=0.688 loss_d=1.383 |xi|^2=0.0643 val_FZ0=-3.8348 gap=9.706 (214s)
+[quantum6_extragradient_s2]   step 1750: loss_g=0.699 loss_d=1.380 |xi|^2=0.0318 val_FZ0=-2.7434 gap=14.304 (241s)
+[quantum6_extragradient_s2]   step 2000: loss_g=0.698 loss_d=1.377 |xi|^2=0.0283 val_FZ0=-1.9166 gap=22.886 (270s)
+[quantum6_extragradient_s2]   step 2250: loss_g=0.691 loss_d=1.387 |xi|^2=0.0111 val_FZ0=-3.5191 gap=12.003 (319s)
+[quantum6_extragradient_s2]   step 2500: loss_g=0.695 loss_d=1.389 |xi|^2=0.0213 val_FZ0=2.1358 gap=2.504 (391s)
+[quantum6_extragradient_s2]   step 2750: loss_g=0.704 loss_d=1.381 |xi|^2=0.0169 val_FZ0=0.5136 gap=2.515 (456s)
+[quantum6_extragradient_s2]   step 3000: loss_g=0.705 loss_d=1.372 |xi|^2=0.0311 val_FZ0=-3.3600 gap=7.651 (524s)
+[quantum6_extragradient_s2]   selected checkpoint: step 1000 (validation FZ0 -4.0597 at step 1000)
+[quantum6_extragradient_s2] calibration (fitted on validation): QNE-GAN (single): x0.92
+[quantum6_extragradient_s2]   [val] QNE-GAN (single): 503 days x 2000 scenarios in 39s
+[quantum6_extragradient_s2]   [test] QNE-GAN (single): 1467 days x 2000 scenarios in 957s
+[quantum6_extragradient_s2] test backtest:
+                               exc_rate_99  kupiec_p_99  christ_cc_p_99  max_exceptions_250d  pct_red  mean_var_99   es_z2     fz0  dm_p_vs_fhs
+model                                                                                                                                          
+Historical Sim (250d)               0.0184   3.7797e-03      6.5643e-04                    9   0.0000       0.0249  0.5503 -3.4936       0.1717
+Parametric Normal                   0.0259   3.3231e-07      5.2206e-07                   15   0.2044       0.0199  0.9837 -3.2982       0.1304
+EWMA RiskMetrics                    0.0245   2.3439e-06      2.6886e-06                   12   0.0304       0.0192  0.6056 -3.6668       0.4125
+Filtered Hist Sim                   0.0143   1.1875e-01      1.7499e-01                    6   0.0000       0.0250  0.2794 -3.7124          NaN
+QNE-GAN (single)                    0.0225   3.5862e-05      2.4096e-05                   14   0.1814       0.0196  0.5347 -3.5296       0.1075
+QNE-GAN (single) (calibrated)       0.0245   2.3439e-06      2.6886e-06                   14   0.2209       0.0180  1.0404 -3.4650       0.0641
+[quantum6_extragradient_s2] done -> C:\Users\mohit\Desktop\GenAI\results/finance_v4\quantum6_extragradient_s2 (1591s)
+===== attempt 1 exit code 0 =====

@@ -1,0 +1,38 @@
+[quantum_qne_s0] data: {'train': '2008-04-01 .. 2017-12-29 (2457 days)', 'val': '2018-01-02 .. 2019-12-31 (503 days)', 'test': '2020-01-02 .. 2025-10-31 (1467 days)'}  filter=garch
+[quantum_qne_s0] G params=5936  D params=18433  device=cpu
+[quantum_qne_s0]   step 250: loss_g=0.693 loss_d=1.390 |xi|^2=0.0184 val_FZ0=73.3514 gap=33.588 (77s)
+[quantum_qne_s0]   step 500: loss_g=0.693 loss_d=1.384 |xi|^2=0.00252 val_FZ0=-0.6024 gap=25.804 (154s)
+[quantum_qne_s0]   step 750: loss_g=0.687 loss_d=1.392 |xi|^2=0.00935 val_FZ0=-4.0884 gap=24.872 (204s)
+[quantum_qne_s0]   step 1000: loss_g=0.685 loss_d=1.389 |xi|^2=0.0231 val_FZ0=-3.9427 gap=40.549 (254s)
+[quantum_qne_s0]   step 1250: loss_g=0.705 loss_d=1.383 |xi|^2=0.0106 val_FZ0=326.7190 gap=17.042 (308s)
+[quantum_qne_s0]   step 1500: loss_g=0.694 loss_d=1.383 |xi|^2=0.00288 val_FZ0=-3.7723 gap=13.050 (359s)
+[quantum_qne_s0]   step 1750: loss_g=0.695 loss_d=1.386 |xi|^2=0.00149 val_FZ0=2.0361 gap=0.919 (410s)
+[quantum_qne_s0]   step 2000: loss_g=0.698 loss_d=1.384 |xi|^2=0.0015 val_FZ0=0.4465 gap=8.215 (466s)
+[quantum_qne_s0]   step 2250: loss_g=0.691 loss_d=1.388 |xi|^2=0.00194 val_FZ0=0.4780 gap=0.365 (523s)
+[quantum_qne_s0]   step 2500: loss_g=0.696 loss_d=1.385 |xi|^2=0.000683 val_FZ0=-1.3582 gap=3.854 (583s)
+[quantum_qne_s0]   step 2750: loss_g=0.694 loss_d=1.381 |xi|^2=0.00192 val_FZ0=103.4053 gap=5.979 (644s)
+[quantum_qne_s0]   step 3000: loss_g=0.688 loss_d=1.391 |xi|^2=0.00316 val_FZ0=-3.8283 gap=0.702 (706s)
+[quantum_qne_s0]   selected checkpoint: step 750 (validation FZ0 -4.0884 at step 750)
+[quantum_qne_s0] PSRO: initial population 6 G x 6 D (payoffs on validation)
+[quantum_qne_s0]   PSRO it=1  exploitability=0.1870  value=-1.3855  support G=5/7 D=5/7
+[quantum_qne_s0]   PSRO it=2  exploitability=0.2465  value=-1.3893  support G=3/8 D=3/8
+[quantum_qne_s0]   PSRO it=3: best-response G rejected by sanity gate (scale ratio 878)
+[quantum_qne_s0]   PSRO it=3  exploitability=10.7798  value=-1.3874  support G=6/8 D=6/9
+[quantum_qne_s0]   PSRO it=4  exploitability=0.2593  value=-1.3726  support G=3/9 D=3/10
+[quantum_qne_s0] calibration (fitted on validation): QNE-GAN (single): x0.91, QNE-GAN (Nash mixture): x1.20
+[quantum_qne_s0]   [val] QNE-GAN (single): 503 days x 2000 scenarios in 11s
+[quantum_qne_s0]   [val] QNE-GAN (Nash mixture): 503 days x 2000 scenarios in 11s
+[quantum_qne_s0]   [test] QNE-GAN (single): 1467 days x 2000 scenarios in 30s
+[quantum_qne_s0]   [test] QNE-GAN (Nash mixture): 1467 days x 2000 scenarios in 34s
+[quantum_qne_s0] test backtest:
+                                     exc_rate_99  kupiec_p_99  christ_cc_p_99  max_exceptions_250d  pct_red  mean_var_99   es_z2     fz0  dm_p_vs_fhs
+model                                                                                                                                                
+Historical Sim (250d)                     0.0184   3.7797e-03      6.5643e-04                    9   0.0000       0.0249  0.5503 -3.4936       0.1717
+Parametric Normal                         0.0259   3.3231e-07      5.2206e-07                   15   0.2044       0.0199  0.9837 -3.2982       0.1304
+EWMA RiskMetrics                          0.0245   2.3439e-06      2.6886e-06                   12   0.0304       0.0192  0.6056 -3.6668       0.4125
+Filtered Hist Sim                         0.0143   1.1875e-01      1.7499e-01                    6   0.0000       0.0250  0.2794 -3.7124          NaN
+QNE-GAN (single)                          0.0184   3.7797e-03      1.2290e-02                   11   0.0862       0.0190  0.4576 -3.7240       0.8868
+QNE-GAN (single) (calibrated)             0.0259   3.3231e-07      2.2018e-06                   14   0.1560       0.0173  1.0440 -3.6497       0.5067
+QNE-GAN (Nash mixture)                    0.0014   2.9041e-05      1.5965e-04                    2   0.0000       0.0621  1.0748 -2.8607       0.0000
+QNE-GAN (Nash mixture) (calibrated)       0.0014   2.9041e-05      1.5965e-04                    2   0.0000       0.0745  0.5794 -3.0082       0.0000
+[quantum_qne_s0] done -> C:\Users\mohit\Desktop\GenAI\results/finance\quantum_qne_s0 (986s)

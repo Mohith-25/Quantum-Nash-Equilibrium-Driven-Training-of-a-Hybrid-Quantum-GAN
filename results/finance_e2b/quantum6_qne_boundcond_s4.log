@@ -1,0 +1,43 @@
+
+===== attempt 1 started 2026-12-03 14:00:38 =====
+[quantum6_qne_boundcond_s4] data: {'train': '2008-04-01 .. 2017-12-29 (2457 days)', 'val': '2018-01-02 .. 2019-12-31 (503 days)', 'test': '2020-01-02 .. 2025-10-31 (1467 days)'}  filter=garch
+[quantum6_qne_boundcond_s4] G params=5936  D params=18433  device=cpu  optimizer=qne (rule extragrad, gamma 0.1)  latent_dim=6  threads=2
+[quantum6_qne_boundcond_s4]   warning: 6 qubits < 8 assets; scenarios live on a 6-dimensional surface and some assets will be under-dispersed
+[quantum6_qne_boundcond_s4]   step 250: loss_g=0.690 loss_d=1.389 |xi|^2=0.0433 val_FZ0=-1.5739 gap=26.968 (89s)
+[quantum6_qne_boundcond_s4]   step 500: loss_g=0.698 loss_d=1.381 |xi|^2=0.00799 val_FZ0=-3.7443 gap=16.682 (174s)
+[quantum6_qne_boundcond_s4]   step 750: loss_g=0.686 loss_d=1.394 |xi|^2=0.00701 val_FZ0=28.9891 gap=20.024 (262s)
+[quantum6_qne_boundcond_s4]   step 1000: loss_g=0.693 loss_d=1.385 |xi|^2=0.00507 val_FZ0=117.7023 gap=0.331 (360s)
+[quantum6_qne_boundcond_s4]   step 1250: loss_g=0.691 loss_d=1.387 |xi|^2=0.00264 val_FZ0=-3.3514 gap=16.071 (444s)
+[quantum6_qne_boundcond_s4]   step 1500: loss_g=0.699 loss_d=1.384 |xi|^2=0.00292 val_FZ0=5.0446 gap=3.642 (525s)
+[quantum6_qne_boundcond_s4]   step 1750: loss_g=0.705 loss_d=1.381 |xi|^2=0.00845 val_FZ0=-4.0963 gap=5.450 (617s)
+[quantum6_qne_boundcond_s4]   step 2000: loss_g=0.693 loss_d=1.389 |xi|^2=0.00902 val_FZ0=825.8241 gap=0.911 (719s)
+[quantum6_qne_boundcond_s4]   step 2250: loss_g=0.696 loss_d=1.382 |xi|^2=0.00908 val_FZ0=-1.1387 gap=0.335 (804s)
+[quantum6_qne_boundcond_s4]   step 2500: loss_g=0.690 loss_d=1.389 |xi|^2=0.00375 val_FZ0=-2.8111 gap=1.445 (893s)
+[quantum6_qne_boundcond_s4]   step 2750: loss_g=0.696 loss_d=1.385 |xi|^2=0.00208 val_FZ0=-4.0616 gap=2.012 (983s)
+[quantum6_qne_boundcond_s4]   step 3000: loss_g=0.692 loss_d=1.384 |xi|^2=0.00605 val_FZ0=101.9105 gap=0.625 (1071s)
+[quantum6_qne_boundcond_s4]   selected checkpoint: step 1750 (validation FZ0 -4.0963 at step 1750)
+[quantum6_qne_boundcond_s4] PSRO: initial population 6 G x 6 D (payoffs on validation)
+[quantum6_qne_boundcond_s4]   PSRO it=1  exploitability=0.6284  value=-1.3877  support G=3/7 D=3/7
+[quantum6_qne_boundcond_s4]   PSRO it=2: best-response G rejected by sanity gate (scale ratio 1.18e+03)
+[quantum6_qne_boundcond_s4]   PSRO it=2  exploitability=13.6515  value=-1.3875  support G=4/7 D=4/8
+[quantum6_qne_boundcond_s4]   PSRO it=3: best-response G rejected by sanity gate (scale ratio 1.12e+03)
+[quantum6_qne_boundcond_s4]   PSRO it=3  exploitability=14.4887  value=-1.3866  support G=4/7 D=4/9
+[quantum6_qne_boundcond_s4]   PSRO it=4  exploitability=0.2788  value=-1.3868  support G=5/8 D=5/10
+[quantum6_qne_boundcond_s4] calibration (fitted on validation): QNE-GAN (single): x0.95, QNE-GAN (Nash mixture): x1.56
+[quantum6_qne_boundcond_s4]   [val] QNE-GAN (single): 503 days x 2000 scenarios in 39s
+[quantum6_qne_boundcond_s4]   [val] QNE-GAN (Nash mixture): 503 days x 2000 scenarios in 41s
+[quantum6_qne_boundcond_s4]   [test] QNE-GAN (single): 1467 days x 2000 scenarios in 107s
+[quantum6_qne_boundcond_s4]   [test] QNE-GAN (Nash mixture): 1467 days x 2000 scenarios in 119s
+[quantum6_qne_boundcond_s4] test backtest:
+                                     exc_rate_99  kupiec_p_99  christ_cc_p_99  max_exceptions_250d  pct_red  mean_var_99   es_z2     fz0  dm_p_vs_fhs
+model                                                                                                                                                
+Historical Sim (250d)                     0.0184   3.7797e-03      6.5643e-04                    9   0.0000       0.0249  0.5503 -3.4936       0.1717
+Parametric Normal                         0.0259   3.3231e-07      5.2206e-07                   15   0.2044       0.0199  0.9837 -3.2982       0.1304
+EWMA RiskMetrics                          0.0245   2.3439e-06      2.6886e-06                   12   0.0304       0.0192  0.6056 -3.6668       0.4125
+Filtered Hist Sim                         0.0143   1.1875e-01      1.7499e-01                    6   0.0000       0.0250  0.2794 -3.7124          NaN
+QNE-GAN (single)                          0.0204   4.2341e-04      7.0586e-04                   13   0.1700       0.0201  0.6162 -3.4941       0.0765
+QNE-GAN (single) (calibrated)             0.0225   3.5862e-05      9.0220e-05                   15   0.1856       0.0191  0.8223 -3.4580       0.0636
+QNE-GAN (Nash mixture)                    0.0484   0.0000e+00      0.0000e+00                   26   0.6494       0.0154  2.5613 -2.7815       0.0673
+QNE-GAN (Nash mixture) (calibrated)       0.0143   1.1875e-01      3.1715e-02                    9   0.0000       0.0240  0.2153 -3.3462       0.2200
+[quantum6_qne_boundcond_s4] done -> C:\Users\mohit\Desktop\GenAI\results/finance_e2b\quantum6_qne_boundcond_s4 (2967s)
+===== attempt 1 exit code 0 =====

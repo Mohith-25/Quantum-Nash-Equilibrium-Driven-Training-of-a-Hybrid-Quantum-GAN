@@ -1,0 +1,31 @@
+
+===== attempt 1 started 2026-11-28 11:58:04 =====
+[classical11_alt_gda_s4] data: {'train': '2008-04-01 .. 2017-12-29 (2457 days)', 'val': '2018-01-02 .. 2019-12-31 (503 days)', 'test': '2020-01-02 .. 2025-10-31 (1467 days)'}  filter=garch
+[classical11_alt_gda_s4] G params=5768  D params=18433  device=cpu  optimizer=alt_gda (rule altgd, gamma 0)  latent_dim=11  threads=2
+[classical11_alt_gda_s4]   step 250: loss_g=0.691 loss_d=1.395 |xi|^2=0.0176 val_FZ0=825.8241 gap=25.133 (7s)
+[classical11_alt_gda_s4]   step 500: loss_g=0.676 loss_d=1.419 |xi|^2=0.0595 val_FZ0=-3.7551 gap=16.786 (14s)
+[classical11_alt_gda_s4]   step 750: loss_g=0.697 loss_d=1.384 |xi|^2=0.00434 val_FZ0=825.6066 gap=1.229 (21s)
+[classical11_alt_gda_s4]   step 1000: loss_g=0.692 loss_d=1.387 |xi|^2=0.0205 val_FZ0=-2.4701 gap=3.487 (28s)
+[classical11_alt_gda_s4]   step 1250: loss_g=0.694 loss_d=1.385 |xi|^2=0.00309 val_FZ0=-0.2244 gap=1.617 (36s)
+[classical11_alt_gda_s4]   step 1500: loss_g=0.695 loss_d=1.388 |xi|^2=0.00474 val_FZ0=-2.7085 gap=2.130 (43s)
+[classical11_alt_gda_s4]   step 1750: loss_g=0.691 loss_d=1.383 |xi|^2=0.00375 val_FZ0=-2.6690 gap=3.273 (52s)
+[classical11_alt_gda_s4]   step 2000: loss_g=0.692 loss_d=1.387 |xi|^2=0.00201 val_FZ0=-4.0105 gap=0.214 (59s)
+[classical11_alt_gda_s4]   step 2250: loss_g=0.692 loss_d=1.389 |xi|^2=0.0145 val_FZ0=-3.9948 gap=4.885 (66s)
+[classical11_alt_gda_s4]   step 2500: loss_g=0.692 loss_d=1.388 |xi|^2=0.00476 val_FZ0=10.3353 gap=0.272 (73s)
+[classical11_alt_gda_s4]   step 2750: loss_g=0.697 loss_d=1.379 |xi|^2=0.0036 val_FZ0=7.2330 gap=0.873 (82s)
+[classical11_alt_gda_s4]   step 3000: loss_g=0.692 loss_d=1.387 |xi|^2=0.0022 val_FZ0=96.8365 gap=0.252 (89s)
+[classical11_alt_gda_s4]   selected checkpoint: step 2000 (validation FZ0 -4.0105 at step 2000)
+[classical11_alt_gda_s4] calibration (fitted on validation): QNE-GAN (single): x0.86
+[classical11_alt_gda_s4]   [val] QNE-GAN (single): 503 days x 2000 scenarios in 1s
+[classical11_alt_gda_s4]   [test] QNE-GAN (single): 1467 days x 2000 scenarios in 4s
+[classical11_alt_gda_s4] test backtest:
+                               exc_rate_99  kupiec_p_99  christ_cc_p_99  max_exceptions_250d  pct_red  mean_var_99   es_z2     fz0  dm_p_vs_fhs
+model                                                                                                                                          
+Historical Sim (250d)               0.0184   3.7797e-03      6.5643e-04                    9   0.0000       0.0249  0.5503 -3.4936       0.1717
+Parametric Normal                   0.0259   3.3231e-07      5.2206e-07                   15   0.2044       0.0199  0.9837 -3.2982       0.1304
+EWMA RiskMetrics                    0.0245   2.3439e-06      2.6886e-06                   12   0.0304       0.0192  0.6056 -3.6668       0.4125
+Filtered Hist Sim                   0.0143   1.1875e-01      1.7499e-01                    6   0.0000       0.0250  0.2794 -3.7124          NaN
+QNE-GAN (single)                    0.0157   4.3559e-02      8.7571e-02                    9   0.0000       0.0220  0.1059 -3.7703       0.2697
+QNE-GAN (single) (calibrated)       0.0211   1.9161e-04      8.7821e-04                   10   0.0640       0.0189  0.8231 -3.7011       0.8571
+[classical11_alt_gda_s4] done -> C:\Users\mohit\Desktop\GenAI\results/finance_v4\classical11_alt_gda_s4 (112s)
+===== attempt 1 exit code 0 =====
