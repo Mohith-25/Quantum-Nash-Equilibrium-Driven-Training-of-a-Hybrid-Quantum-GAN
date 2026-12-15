@@ -1,0 +1,23 @@
+torch>=2.0
+numpy
+scipy
+pandas
+scikit-learn
+matplotlib
+pyyaml
+pydantic>=2
+yfinance
+tabulate
+psutil
+# serving & dashboard
+fastapi
+uvicorn
+httpx
+streamlit
+plotly
+# dev
+pytest
+ruff
+# optional: experiment tracking UI, real quantum SDK
+# mlflow
+# pennylane

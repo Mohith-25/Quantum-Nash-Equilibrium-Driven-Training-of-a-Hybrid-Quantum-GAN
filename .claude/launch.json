@@ -1,0 +1,35 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "qnegan-api",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "uvicorn",
+        "app.api:app",
+        "--port",
+        "8000"
+      ],
+      "port": 8000
+    },
+    {
+      "name": "qnegan-dashboard",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "-m",
+        "streamlit",
+        "run",
+        "app/dashboard.py",
+        "--server.port",
+        "8510",
+        "--server.headless",
+        "true",
+        "--",
+        "--results",
+        "results/finance_v3_dev"
+      ],
+      "port": 8510
+    }
+  ]
+}

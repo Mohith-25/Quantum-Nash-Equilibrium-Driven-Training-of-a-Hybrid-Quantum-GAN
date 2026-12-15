@@ -1,0 +1,172 @@
+﻿===== 2026-11-20 21:13:11 IST =====
+prices through 2026-11-19 (4751 days)
+forecast for the day after 2026-11-19 already exists; nothing new to predict
+wrote predictions\PREDICTIONS.md (265 forecasts)
+exit code 0
+===== 2026-11-21 11:09:06 IST =====
+prices through 2026-11-20 (4752 days)
+scored 2026-11-19 -> 2026-11-20: hit (return -2.82%, VaR99 4.28%)
+forecast for 2026-11-23: 90% range -3.48% .. +4.29%, VaR95 3.48%, VaR99 5.44%, ES97.5 5.39%
+wrote predictions\PREDICTIONS.md (266 forecasts)
+exit code 0
+===== 2026-11-23 22:04:34 IST =====
+prices through 2026-11-20 (4752 days)
+forecast for the day after 2026-11-20 already exists; nothing new to predict
+wrote predictions\PREDICTIONS.md (266 forecasts)
+exit code 0
+===== 2026-11-24 10:43:56 IST =====
+prices through 2026-11-23 (4753 days)
+scored 2026-11-20 -> 2026-11-23: hit (return +3.64%, VaR99 5.44%)
+forecast for 2026-11-24: 90% range -2.74% .. +5.57%, VaR95 2.74%, VaR99 4.53%, ES97.5 4.56%
+wrote predictions\PREDICTIONS.md (267 forecasts)
+exit code 0
+===== 2026-11-26 13:15:53 IST =====
+===== 2026-11-27 12:42:52 IST =====
+prices through 2026-11-25 (4755 days)
+scored 2026-11-23 -> 2026-11-24: hit (return -0.80%, VaR99 4.53%)
+forecast for 2026-11-27: 90% range -2.40% .. +4.78%, VaR95 2.40%, VaR99 3.73%, ES97.5 3.77%
+wrote predictions\PREDICTIONS.md (268 forecasts)
+exit code 0
+===== 2026-11-28 11:28:55 IST =====
+$GLD: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-28)
+System.Management.Automation.RemoteException
+1 Failed download:
+['GLD']: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-28)
+download attempt 1: empty response
+$EEM: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-28)
+System.Management.Automation.RemoteException
+1 Failed download:
+['EEM']: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-28)
+download attempt 2: empty response
+prices through 2026-11-27 (4756 days)
+forecast for the day after 2026-11-27 already exists; nothing new to predict
+wrote predictions\PREDICTIONS.md (269 forecasts)
+exit code 0
+===== 2026-11-30 04:01:21 IST =====
+$SPY: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+$GLD: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+$QQQ: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+$HYG: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+System.Management.Automation.RemoteException
+4 Failed downloads:
+['SPY', 'GLD', 'QQQ', 'HYG']: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+download attempt 1: empty response
+$EFA: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+$IWM: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+System.Management.Automation.RemoteException
+2 Failed downloads:
+['EFA', 'IWM']: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+download attempt 2: empty response
+$QQQ: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+$EEM: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+$IWM: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+$GLD: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+System.Management.Automation.RemoteException
+4 Failed downloads:
+['QQQ', 'EEM', 'IWM', 'GLD']: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+download attempt 3: empty response
+download failed after 3 attempts; using cached prices
+prices through 2026-11-27 (4756 days)
+forecast for the day after 2026-11-27 already exists; nothing new to predict
+wrote predictions\PREDICTIONS.md (269 forecasts)
+exit code 0
+===== 2026-11-30 07:00:46 IST =====
+$IWM: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+$TLT: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+$QQQ: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+$GLD: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+$EFA: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+System.Management.Automation.RemoteException
+5 Failed downloads:
+['IWM', 'TLT', 'QQQ', 'GLD', 'EFA']: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+download attempt 1: empty response
+$HYG: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+$EEM: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+$SPY: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+System.Management.Automation.RemoteException
+3 Failed downloads:
+['HYG', 'EEM', 'SPY']: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+download attempt 2: empty response
+$QQQ: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+$HYG: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+$EFA: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+System.Management.Automation.RemoteException
+3 Failed downloads:
+['QQQ', 'HYG', 'EFA']: possibly delisted; no price data found  (1d 2008-01-01 -> 2026-11-29)
+download attempt 3: empty response
+download failed after 3 attempts; using cached prices
+prices through 2026-11-27 (4756 days)
+forecast for the day after 2026-11-27 already exists; nothing new to predict
+wrote predictions\PREDICTIONS.md (269 forecasts)
+exit code 0
+===== 2026-12-01 10:09:33 IST =====
+prices through 2026-11-30 (4757 days)
+scored 2026-11-27 -> 2026-11-30: hit (return +0.51%, VaR99 3.50%)
+forecast for 2026-12-01: 90% range -2.60% .. +3.78%, VaR95 2.60%, VaR99 3.46%, ES97.5 3.52%
+wrote predictions\PREDICTIONS.md (270 forecasts)
+exit code 0
+===== 2026-12-03 09:32:33 IST =====
+prices through 2026-12-02 (4759 days)
+scored 2026-11-30 -> 2026-12-01: hit (return +0.26%, VaR99 3.46%)
+forecast for 2026-12-03: 90% range -3.50% .. +3.13%, VaR95 3.50%, VaR99 4.46%, ES97.5 4.43%
+wrote predictions\PREDICTIONS.md (271 forecasts)
+exit code 0
+===== 2026-12-04 11:13:19 IST =====
+prices through 2026-12-03 (4760 days)
+scored 2026-12-02 -> 2026-12-03: hit (return +0.53%, VaR99 4.46%)
+forecast for 2026-12-04: 90% range -3.36% .. +2.91%, VaR95 3.36%, VaR99 4.23%, ES97.5 4.27%
+wrote predictions\PREDICTIONS.md (272 forecasts)
+exit code 0
+===== 2026-12-06 12:51:37 IST =====
+prices through 2026-12-04 (4761 days)
+scored 2026-12-03 -> 2026-12-04: hit (return -0.65%, VaR99 4.23%)
+forecast for 2026-12-07: 90% range -3.44% .. +3.15%, VaR95 3.44%, VaR99 4.38%, ES97.5 4.36%
+wrote predictions\PREDICTIONS.md (273 forecasts)
+exit code 0
+===== 2026-12-07 10:31:25 IST =====
+prices through 2026-12-04 (4761 days)
+forecast for the day after 2026-12-04 already exists; nothing new to predict
+wrote predictions\PREDICTIONS.md (273 forecasts)
+exit code 0
+===== 2026-12-08 08:48:03 IST =====
+prices through 2026-12-07 (4762 days)
+scored 2026-12-04 -> 2026-12-07: hit (return -0.78%, VaR99 4.38%)
+forecast for 2026-12-08: 90% range -3.06% .. +3.24%, VaR95 3.06%, VaR99 3.89%, ES97.5 3.90%
+wrote predictions\PREDICTIONS.md (274 forecasts)
+exit code 0
+===== 2026-12-09 09:36:42 IST =====
+prices through 2026-12-08 (4763 days)
+scored 2026-12-07 -> 2026-12-08: hit (return +0.11%, VaR99 3.89%)
+forecast for 2026-12-09: 90% range -2.99% .. +3.06%, VaR95 2.99%, VaR99 3.81%, ES97.5 3.85%
+wrote predictions\PREDICTIONS.md (275 forecasts)
+exit code 0
+===== 2026-12-10 09:42:18 IST =====
+prices through 2026-12-09 (4764 days)
+scored 2026-12-08 -> 2026-12-09: hit (return +0.75%, VaR99 3.81%)
+forecast for 2026-12-10: 90% range -2.77% .. +2.86%, VaR95 2.77%, VaR99 3.62%, ES97.5 3.62%
+wrote predictions\PREDICTIONS.md (276 forecasts)
+exit code 0
+===== 2026-12-11 11:01:09 IST =====
+prices through 2026-12-10 (4765 days)
+scored 2026-12-09 -> 2026-12-10: hit (return -2.49%, VaR99 3.62%)
+forecast for 2026-12-11: 90% range -2.45% .. +3.45%, VaR95 2.45%, VaR99 3.70%, ES97.5 3.71%
+wrote predictions\PREDICTIONS.md (277 forecasts)
+exit code 0
+===== 2026-12-12 20:08:18 IST =====
+prices through 2026-12-11 (4766 days)
+scored 2026-12-10 -> 2026-12-11: hit (return +0.37%, VaR99 3.70%)
+forecast for 2026-12-14: 90% range -2.20% .. +3.22%, VaR95 2.20%, VaR99 3.25%, ES97.5 3.27%
+wrote predictions\PREDICTIONS.md (278 forecasts)
+exit code 0
+===== 2026-12-13 11:22:56 IST =====
+===== 2026-12-15 09:15:33 IST =====
+prices through 2026-12-14 (4767 days)
+scored 2026-12-11 -> 2026-12-14: hit (return -0.84%, VaR99 3.25%)
+forecast for 2026-12-15: 90% range -2.16% .. +3.06%, VaR95 2.16%, VaR99 3.16%, ES97.5 3.16%
+wrote predictions\PREDICTIONS.md (279 forecasts)
+exit code 0
+===== 2026-12-15 09:21:04 IST =====
+prices through 2026-12-14 (4767 days)
+forecast for the day after 2026-12-14 already exists; nothing new to predict
+wrote predictions\PREDICTIONS.md (279 forecasts)
+exit code 0

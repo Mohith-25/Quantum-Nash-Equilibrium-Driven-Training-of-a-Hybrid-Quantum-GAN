@@ -1,0 +1,26 @@
+name: ci
+on: [push, pull_request]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+      - run: pip install torch==2.15.0 --index-url https://download.pytorch.org/whl/cpu
+      - run: pip install -r requirements.txt && pip install -e . --no-deps
+      - name: Lint
+        run: ruff check qnegan app tests scripts
+      - name: Unit and system tests
+        run: python -m pytest -q -m "not slow"
+      - name: Tiny end-to-end smoke run on the CI fixture (never used for reported results)
+        run: |
+          python -m qnegan.cli grid --plan v4_smoke --seeds 0 --smoke --out results/_smoke \
+            --set data.prices_path=tests/fixtures/prices_fixture.csv data.sha256=null data.end=2020-12-31
+          test -f results/_smoke/champion.json
+      - name: End-to-end API test on the fixture
+        env:
+          QNE_TEST_PRICES: tests/fixtures/prices_fixture.csv
+        run: python -m pytest -q -m slow

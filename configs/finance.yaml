@@ -1,0 +1,84 @@
+# QNE-GAN v4: volatility-filtered market-scenario generation for VaR / ES.
+# Every key is validated (qnegan/config.py). Override from the CLI:
+#   qnegan train --set train.steps=500 model.n_qubits=4
+
+seed: 0
+out_dir: results/finance
+
+data:
+  tickers: [SPY, QQQ, IWM, EFA, EEM, TLT, HYG, GLD]   # equities, rates, credit, gold, EM
+  start: "2008-01-01"
+  end: "2025-11-01"
+  prices_path: data/prices.csv
+  sha256: 89f6f9414eb4eca5e8471ede750ee5b0dabc960a61b0d7ec2b1aefd7844962aa   # verified at the start of every run
+  vol_window: 20          # trailing window (days) for the volatility-regime condition
+  corr_window: 60         # trailing window for average correlation and drawdown conditions
+  filter: garch           # per-asset volatility filter: garch (fitted on train) | ewma | none
+  ewma_lambda: 0.94       # used when filter = ewma
+  train_end: "2017-12-31" # train: 2008 .. 2017 (includes the GFC)
+  val_end: "2019-12-31"   # validation: 2018 .. 2019 (model selection and calibration only)
+                          # test: 2020 .. end (COVID crash, 2022 rate shock) -- never used for choices
+
+portfolio:
+  weights: equal          # "equal" or a list matching data.tickers
+
+model:
+  generator: quantum      # quantum | classical
+  n_qubits: 6             # 6 in every reported main run; 8 is the matched-control variant. The latent z
+                          # has one angle per qubit, so fewer qubits than assets squeezes scenarios
+                          # onto a lower-dimensional surface
+  latent_dim: null        # classical only: null = 2 * n_qubits - 1 (11 for six qubits)
+  match_params: false     # classical only: choose the head width to match the quantum parameter count
+  n_layers: 4
+  head_hidden: 64
+  shots: 0                # 0 = exact expectations; >0 simulates finite measurement shots
+  noise_p: 0.0            # per-layer depolarising probability (approximate channel)
+  disc_hidden: [128, 128]
+  spectral_norm: true     # spectrally normalised discriminator
+
+train:
+  method: qne             # alt_gda | sim_gda | optimistic | extragradient | qne (registry, qnegan/nash.py)
+  gamma: 0.1              # consensus weight used by qne (the other optimisers fix it at 0)
+  steps: 3000
+  batch: 256
+  lr_g: 0.005
+  lr_d: 0.0005
+  grad_clip: 10.0         # per-player gradient-norm clip (0 disables)
+  eval_every: 250         # checkpoint + validation scoring interval
+  gap_steps: 50           # inner steps for the duality-gap estimate (0 disables it)
+  val_scenarios: 500      # scenarios per validation day used for checkpoint selection
+  select_best: true       # return the checkpoint with the best validation FZ0, not the last one
+
+psro:
+  enabled: true
+  iterations: 4           # best-response rounds added to the population
+  br_steps: 600           # training steps for each best response
+  gate_ratio: 10.0        # reject best responses whose output scale is off by more than this
+  payoff: gan_value       # gan_value | fz0 (tail-sensitive: adversary picks the validation block)
+  fz0_blocks: 8           # number of validation blocks for the fz0 payoff
+
+validation:
+  scheme: single          # single (2018-2019) | blocked_rolling (stress-inclusive blocks + embargo)
+  blocks:                 # used by blocked_rolling only; all blocks end before the test period
+    - ["2011-07-01", "2011-12-30"]   # US downgrade / euro-area crisis
+    - ["2015-08-01", "2016-02-29"]   # China devaluation, oil and credit sell-off
+    - ["2018-01-01", "2019-12-31"]   # the single-scheme validation period (Feb and Q4 2018)
+  embargo_days: 60        # trading days dropped from training on each side of a block (60-day features)
+
+risk:
+  alphas: [0.95, 0.99]    # VaR levels reported (exceptions, Kupiec, Christoffersen)
+  exception_level: 0.99   # Basel backtest level: traffic light, per-asset coverage, champion Kupiec check
+  score_level: 0.975      # FRTB level: FZ0, Z2, calibration, checkpoint selection, champion FZ0
+  z2_sims: 2000           # Monte Carlo draws for the one-sided Z2 p-value (0 disables)
+  n_scenarios: 2000       # scenarios per test day
+  hist_window: 250        # look-back for historical-simulation / parametric baselines
+  ewma_lambda: 0.94       # RiskMetrics decay
+  calibrate: true         # also report a validation-calibrated variant of every GAN
+
+tracking:
+  mlflow: auto            # auto = use MLflow if installed, otherwise JSON-lines only
+
+runtime:
+  device: auto            # auto = cuda > mps > cpu
+  threads: 0              # 0 = torch default (the actual count is recorded in the manifest)
+  deterministic: true     # deterministic torch kernels and all RNGs seeded

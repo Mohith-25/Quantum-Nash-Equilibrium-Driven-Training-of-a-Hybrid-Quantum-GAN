@@ -1,0 +1,576 @@
+<title>QNE-GAN Architecture</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap">
+<style>
+/* Layout: one wide schematic (five pipeline bands, top to bottom), then reference notes and run status below. */
+:root {
+  --bg: #f4f6f9; --surface: #ffffff; --fg: #172033; --muted: #5a6478; --line: #d3d9e4; --band: #eaeef4; --arrow: #49546a;
+  --data: #5b6b86;   --data-soft: #eef1f6;
+  --qu: #0d7f80;     --qu-soft: #e2f4f3;
+  --nn: #3563c9;     --nn-soft: #e9effc;
+  --game: #a8680f;   --game-soft: #fbf1df;
+  --risk: #b8374a;   --risk-soft: #fbe9ec;
+  --serve: #2c7a50;  --serve-soft: #e5f4ec;
+  --ok: #2c7a50; --warn: #a8680f; --bad: #b8374a;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --sans: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #0e131b; --surface: #151c27; --fg: #e5eaf2; --muted: #96a2b6; --line: #2c3749; --band: #121925; --arrow: #9aa6ba;
+  --data: #95a5c2;  --data-soft: #1b2331;
+  --qu: #3cc2bf;    --qu-soft: #10292b;
+  --nn: #7ea2f0;    --nn-soft: #172340;
+  --game: #e2a447;  --game-soft: #2c2213;
+  --risk: #ef7b8c;  --risk-soft: #2f1a20;
+  --serve: #5cc58b; --serve-soft: #13281d;
+  --ok: #5cc58b; --warn: #e2a447; --bad: #ef7b8c;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #0e131b; --surface: #151c27; --fg: #e5eaf2; --muted: #96a2b6; --line: #2c3749; --band: #121925; --arrow: #9aa6ba;
+  --data: #95a5c2;  --data-soft: #1b2331;
+  --qu: #3cc2bf;    --qu-soft: #10292b;
+  --nn: #7ea2f0;    --nn-soft: #172340;
+  --game: #e2a447;  --game-soft: #2c2213;
+  --risk: #ef7b8c;  --risk-soft: #2f1a20;
+  --serve: #5cc58b; --serve-soft: #13281d;
+  --ok: #5cc58b; --warn: #e2a447; --bad: #ef7b8c;
+  color-scheme: dark; }
+
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.55; }
+.wrap { max-width: 1440px; margin: 0 auto; padding-block: 36px 64px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: grid; gap: 32px; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(28px, 4vw, 40px); font-weight: 700; }
+h2 { font-size: 22px; font-weight: 600; }
+h3 { font-size: 16px; font-weight: 600; }
+p { margin: 0; max-width: 72ch; }
+code, .mono { font-family: var(--mono); font-size: 0.86em; }
+header { display: grid; gap: 12px; }
+.eyebrow { font-family: var(--mono); font-size: 12px; letter-spacing: 0.08em; text-transform: uppercase; color: var(--muted); }
+.lede { color: var(--muted); font-size: 16px; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 18px; margin-top: 6px; font-size: 13px; color: var(--muted); }
+.legend span { display: inline-flex; align-items: center; gap: 7px; }
+.legend i { width: 14px; height: 14px; border-radius: 3px; border: 1.5px solid; display: inline-block; }
+
+.diagram { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; overflow-x: auto; }
+.diagram svg { display: block; width: 100%; min-width: 1150px; height: auto; }
+.hint { font-size: 13px; color: var(--muted); }
+
+/* SVG styling */
+.dg text { font-family: var(--sans); fill: var(--fg); font-size: 12.5px; }
+.dg .tt { font-family: var(--display); font-weight: 600; font-size: 14.5px; }
+.dg .tm { font-family: var(--mono); font-size: 11.5px; fill: var(--muted); }
+.dg .mu { fill: var(--muted); }
+.dg .bl { font-family: var(--mono); font-size: 12.5px; font-weight: 500; letter-spacing: 0.1em; fill: var(--muted); }
+.dg .gate { font-family: var(--mono); font-size: 9.5px; font-weight: 500; fill: var(--qu); }
+.dg .band { fill: var(--band); stroke: var(--line); stroke-width: 1; }
+.dg .outer { fill: none; stroke-width: 1.6; }
+.dg rect { stroke-width: 1.4; }
+.k-data { fill: var(--data-soft); stroke: var(--data); }
+.k-qu { fill: var(--qu-soft); stroke: var(--qu); }
+.k-nn { fill: var(--nn-soft); stroke: var(--nn); }
+.k-game { fill: var(--game-soft); stroke: var(--game); }
+.k-risk { fill: var(--risk-soft); stroke: var(--risk); }
+.k-serve { fill: var(--serve-soft); stroke: var(--serve); }
+.k-plain { fill: var(--surface); stroke: var(--line); }
+.dash { stroke-dasharray: 5 4; }
+.ar { fill: none; stroke: var(--arrow); stroke-width: 1.5; }
+.ar.dash { stroke-dasharray: 5 4; }
+.ahf { fill: var(--arrow); }
+.wire { stroke: var(--qu); stroke-width: 1.3; }
+.gbox { fill: var(--surface); stroke: var(--qu); stroke-width: 1.2; }
+.czl { stroke: var(--qu); stroke-width: 1.3; }
+.czd { fill: var(--qu); }
+.cell { stroke: var(--game); stroke-width: 1; }
+.c1 { fill: var(--game); fill-opacity: 0.15; } .c2 { fill: var(--game); fill-opacity: 0.35; }
+.c3 { fill: var(--game); fill-opacity: 0.6; }  .c4 { fill: var(--game); fill-opacity: 0.85; }
+
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(260px, 1fr)); gap: 16px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 8px; padding: 18px; display: grid; gap: 8px; align-content: start; min-width: 0; }
+.card .tag { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; }
+.card ul { margin: 0; padding-left: 18px; display: grid; gap: 4px; font-size: 14px; }
+.card .files { font-family: var(--mono); font-size: 12px; color: var(--muted); overflow-wrap: anywhere; }
+
+section { display: grid; gap: 14px; }
+.tablebox { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 8px; }
+table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 14px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 10px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); font-weight: 500; }
+td.num { text-align: right; } th.num { text-align: right; }
+tr:last-child td { border-bottom: 0; }
+.chip { display: inline-block; font-family: var(--mono); font-size: 11.5px; padding: 1px 8px; border-radius: 99px; border: 1px solid; white-space: nowrap; }
+.chip.g { color: var(--ok); border-color: var(--ok); }
+.chip.y { color: var(--warn); border-color: var(--warn); }
+.chip.r { color: var(--bad); border-color: var(--bad); }
+.chip.n { color: var(--muted); border-color: var(--line); }
+.notes { display: grid; gap: 6px; font-size: 14px; color: var(--muted); }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Quantum Nash Equilibrium-Driven Optimized Training of GANs · v3</div>
+    <h1>QNE-GAN Architecture</h1>
+    <p class="lede">A hybrid quantum-classical GAN generates market scenarios for an 8-ETF portfolio. Volatility is handled by a per-asset GARCH filter, the GAN learns the remaining joint shape, and training seeks a Nash equilibrium at two levels. The 1-day VaR and Expected Shortfall forecasts are backtested the way a bank's model-validation team would test them, for the portfolio and for each asset.</p>
+    <div class="legend" aria-label="Colour key">
+      <span><i style="background:var(--data-soft);border-color:var(--data)"></i>Data</span>
+      <span><i style="background:var(--qu-soft);border-color:var(--qu)"></i>Quantum circuit</span>
+      <span><i style="background:var(--nn-soft);border-color:var(--nn)"></i>Classical network</span>
+      <span><i style="background:var(--game-soft);border-color:var(--game)"></i>Game / Nash machinery</span>
+      <span><i style="background:var(--risk-soft);border-color:var(--risk)"></i>Risk engine</span>
+      <span><i style="background:var(--serve-soft);border-color:var(--serve)"></i>Outputs and serving</span>
+      <span><i style="border-style:dashed;border-color:var(--muted)"></i>Optional or ablation</span>
+    </div>
+  </header>
+
+  <figure class="diagram" style="margin:0">
+  <svg class="dg" viewBox="0 0 1400 1540" role="img" aria-labelledby="dgTitle">
+    <title id="dgTitle">QNE-GAN v3 end-to-end architecture: data and volatility filter, hybrid GAN, two-level Nash training, risk engine, serving</title>
+    <defs>
+      <marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+        <path d="M0,0 L10,5 L0,10 z" class="ahf"/>
+      </marker>
+    </defs>
+
+    <!-- ===== Band 1: DATA ===== -->
+    <rect class="band" x="20" y="20" width="1360" height="190" rx="10"/>
+    <text class="bl" x="40" y="46">1 · DATA AND VOLATILITY FILTER</text>
+
+    <rect class="k-data" x="40" y="62" width="232" height="130" rx="7"/>
+    <text class="tt" x="56" y="86">Market data</text>
+    <text x="56" y="108">yfinance, daily closes</text>
+    <text class="tm" x="56" y="130">SPY QQQ IWM EFA</text>
+    <text class="tm" x="56" y="150">EEM TLT HYG GLD</text>
+    <text class="mu" x="56" y="172">equity · rates · credit · gold</text>
+
+    <rect class="k-data" x="312" y="62" width="232" height="130" rx="7"/>
+    <text class="tt" x="328" y="86">prices.csv</text>
+    <text x="328" y="108">2008-01-02 → 2025-10-31</text>
+    <text x="328" y="128">4,488 days × 8 assets</text>
+    <text x="328" y="148">→ daily log returns rₜ</text>
+    <text class="tm" x="328" y="172">sha256 recorded per run</text>
+
+    <rect class="k-data" x="584" y="62" width="232" height="130" rx="7"/>
+    <text class="tt" x="600" y="86">GARCH(1,1) filter</text>
+    <text x="600" y="108">per-asset vol forecast σₜ</text>
+    <text x="600" y="128">fitted on train only (QMLE)</text>
+    <text class="tm" x="600" y="150">εₜ = rₜ / σₜ</text>
+    <text class="mu" x="600" y="172">uses returns up to t−1</text>
+
+    <rect class="k-data" x="856" y="62" width="232" height="130" rx="7"/>
+    <text class="tt" x="872" y="86">Regime condition cₜ</text>
+    <text x="872" y="108">log vol 5 d · log vol 20 d</text>
+    <text x="872" y="128">5-day market return</text>
+    <text x="872" y="148">60-day avg. correlation</text>
+    <text x="872" y="168">60-day drawdown</text>
+    <text class="mu" x="872" y="186">all known at t−1</text>
+
+    <rect class="k-data" x="1128" y="62" width="232" height="130" rx="7"/>
+    <text class="tt" x="1144" y="86">Time splits</text>
+    <text x="1144" y="108">Train 2008–2017 · 2,457 d</text>
+    <text x="1144" y="128">Val 2018–2019 · 503 d</text>
+    <text x="1144" y="148">Test 2020–Oct 2025 · 1,467 d</text>
+    <text class="mu" x="1144" y="172">val chooses, test only reports</text>
+
+    <path class="ar" d="M272,127 H310" marker-end="url(#ah)"/>
+    <path class="ar" d="M544,127 H582" marker-end="url(#ah)"/>
+    <path class="ar" d="M816,127 H854" marker-end="url(#ah)"/>
+    <path class="ar" d="M1088,127 H1126" marker-end="url(#ah)"/>
+
+    <path class="ar" d="M972,192 V214 H700 V283" marker-end="url(#ah)"/>
+    <text class="tm" x="708" y="262">cₜ to generator</text>
+    <path class="ar" d="M1244,192 V228 H1010 V283" marker-end="url(#ah)"/>
+    <text class="tm" x="1018" y="262">real (εₜ, cₜ) from train</text>
+
+    <!-- ===== Band 2: GAN ===== -->
+    <rect class="band" x="20" y="240" width="1360" height="420" rx="10"/>
+    <text class="bl" x="40" y="266">2 · CONDITIONAL HYBRID GAN</text>
+
+    <rect class="outer" x="40" y="285" width="820" height="355" rx="9" style="stroke:var(--nn)"/>
+    <text class="tt" x="60" y="310">Generator G_θ · HybridQuantumGenerator · 6,248 parameters</text>
+
+    <rect class="k-plain" x="60" y="330" width="150" height="50" rx="25"/>
+    <text x="135" y="351" text-anchor="middle" style="font-weight:600">latent z</text>
+    <text class="tm" x="135" y="369" text-anchor="middle">U(−π, π)⁸</text>
+
+    <rect class="k-data" x="60" y="400" width="150" height="50" rx="25"/>
+    <text x="135" y="421" text-anchor="middle" style="font-weight:600">condition cₜ</text>
+    <text class="tm" x="135" y="439" text-anchor="middle">5 features</text>
+
+    <rect class="k-nn" x="60" y="470" width="150" height="70" rx="7"/>
+    <text x="74" y="491" style="font-weight:600">cond_proj</text>
+    <text class="tm" x="74" y="510">Linear 5 → 32</text>
+    <text class="mu" x="74" y="528">offsets Wₗc per layer</text>
+
+    <path class="ar" d="M135,450 V468" marker-end="url(#ah)"/>
+    <path class="ar" d="M210,355 H238" marker-end="url(#ah)"/>
+    <path class="ar" d="M210,505 H238" marker-end="url(#ah)"/>
+
+    <!-- Quantum circuit: 8 wires -->
+    <rect class="k-qu" x="240" y="320" width="380" height="225" rx="7"/>
+    <text class="tt" x="256" y="342" style="fill:var(--qu)">Quantum latent prior · 8 qubits × 4 layers</text>
+    <g>
+      <text class="tm" x="276" y="364" text-anchor="end">|0⟩</text><line class="wire" x1="282" y1="360" x2="592" y2="360"/>
+      <text class="tm" x="276" y="381" text-anchor="end">|0⟩</text><line class="wire" x1="282" y1="377" x2="592" y2="377"/>
+      <text class="tm" x="276" y="398" text-anchor="end">|0⟩</text><line class="wire" x1="282" y1="394" x2="592" y2="394"/>
+      <text class="tm" x="276" y="415" text-anchor="end">|0⟩</text><line class="wire" x1="282" y1="411" x2="592" y2="411"/>
+      <text class="tm" x="276" y="432" text-anchor="end">|0⟩</text><line class="wire" x1="282" y1="428" x2="592" y2="428"/>
+      <text class="tm" x="276" y="449" text-anchor="end">|0⟩</text><line class="wire" x1="282" y1="445" x2="592" y2="445"/>
+      <text class="tm" x="276" y="466" text-anchor="end">|0⟩</text><line class="wire" x1="282" y1="462" x2="592" y2="462"/>
+      <text class="tm" x="276" y="483" text-anchor="end">|0⟩</text><line class="wire" x1="282" y1="479" x2="592" y2="479"/>
+    </g>
+    <g id="layer0">
+      <rect class="gbox" x="290" y="353" width="26" height="14" rx="2"/><text class="gate" x="303" y="363.5" text-anchor="middle">RY</text>
+      <rect class="gbox" x="290" y="370" width="26" height="14" rx="2"/><text class="gate" x="303" y="380.5" text-anchor="middle">RY</text>
+      <rect class="gbox" x="290" y="387" width="26" height="14" rx="2"/><text class="gate" x="303" y="397.5" text-anchor="middle">RY</text>
+      <rect class="gbox" x="290" y="404" width="26" height="14" rx="2"/><text class="gate" x="303" y="414.5" text-anchor="middle">RY</text>
+      <rect class="gbox" x="290" y="421" width="26" height="14" rx="2"/><text class="gate" x="303" y="431.5" text-anchor="middle">RY</text>
+      <rect class="gbox" x="290" y="438" width="26" height="14" rx="2"/><text class="gate" x="303" y="448.5" text-anchor="middle">RY</text>
+      <rect class="gbox" x="290" y="455" width="26" height="14" rx="2"/><text class="gate" x="303" y="465.5" text-anchor="middle">RY</text>
+      <rect class="gbox" x="290" y="472" width="26" height="14" rx="2"/><text class="gate" x="303" y="482.5" text-anchor="middle">RY</text>
+      <line class="czl" x1="328" y1="360" x2="328" y2="377"/><circle class="czd" cx="328" cy="360" r="3"/><circle class="czd" cx="328" cy="377" r="3"/>
+      <line class="czl" x1="328" y1="394" x2="328" y2="411"/><circle class="czd" cx="328" cy="394" r="3"/><circle class="czd" cx="328" cy="411" r="3"/>
+      <line class="czl" x1="328" y1="428" x2="328" y2="445"/><circle class="czd" cx="328" cy="428" r="3"/><circle class="czd" cx="328" cy="445" r="3"/>
+      <line class="czl" x1="328" y1="462" x2="328" y2="479"/><circle class="czd" cx="328" cy="462" r="3"/><circle class="czd" cx="328" cy="479" r="3"/>
+      <line class="czl" x1="340" y1="377" x2="340" y2="394"/><circle class="czd" cx="340" cy="377" r="3"/><circle class="czd" cx="340" cy="394" r="3"/>
+      <line class="czl" x1="340" y1="411" x2="340" y2="428"/><circle class="czd" cx="340" cy="411" r="3"/><circle class="czd" cx="340" cy="428" r="3"/>
+      <line class="czl" x1="340" y1="445" x2="340" y2="462"/><circle class="czd" cx="340" cy="445" r="3"/><circle class="czd" cx="340" cy="462" r="3"/>
+    </g>
+    <use href="#layer0" x="74"/>
+    <use href="#layer0" x="148"/>
+    <use href="#layer0" x="222"/>
+    <g>
+      <rect class="gbox" x="578" y="353" width="24" height="14" rx="2"/><path class="czl" fill="none" d="M582,365 a8,8 0 0 1 16,0 M590,365 l5,-7"/>
+      <rect class="gbox" x="578" y="370" width="24" height="14" rx="2"/><path class="czl" fill="none" d="M582,382 a8,8 0 0 1 16,0 M590,382 l5,-7"/>
+      <rect class="gbox" x="578" y="387" width="24" height="14" rx="2"/><path class="czl" fill="none" d="M582,399 a8,8 0 0 1 16,0 M590,399 l5,-7"/>
+      <rect class="gbox" x="578" y="404" width="24" height="14" rx="2"/><path class="czl" fill="none" d="M582,416 a8,8 0 0 1 16,0 M590,416 l5,-7"/>
+      <rect class="gbox" x="578" y="421" width="24" height="14" rx="2"/><path class="czl" fill="none" d="M582,433 a8,8 0 0 1 16,0 M590,433 l5,-7"/>
+      <rect class="gbox" x="578" y="438" width="24" height="14" rx="2"/><path class="czl" fill="none" d="M582,450 a8,8 0 0 1 16,0 M590,450 l5,-7"/>
+      <rect class="gbox" x="578" y="455" width="24" height="14" rx="2"/><path class="czl" fill="none" d="M582,467 a8,8 0 0 1 16,0 M590,467 l5,-7"/>
+      <rect class="gbox" x="578" y="472" width="24" height="14" rx="2"/><path class="czl" fill="none" d="M582,484 a8,8 0 0 1 16,0 M590,484 l5,-7"/>
+    </g>
+    <text x="256" y="512">each layer: RY(z + θₗ + Wₗc) on every qubit, then a CZ chain</text>
+    <text class="tm" x="256" y="531">layer 1 in closed form (product state) · exact simulation</text>
+
+    <path class="ar" d="M620,374 H638" marker-end="url(#ah)"/>
+
+    <rect class="k-qu" x="640" y="330" width="200" height="88" rx="7"/>
+    <text x="654" y="351" style="font-weight:600">Readout</text>
+    <text class="tm" x="654" y="370">⟨Zᵢ⟩ × 8</text>
+    <text class="tm" x="654" y="388">⟨ZᵢZᵢ₊₁⟩ × 7</text>
+    <text class="mu" x="654" y="407">→ 15 features</text>
+
+    <path class="ar" d="M740,418 V430" marker-end="url(#ah)"/>
+
+    <rect class="k-qu dash" x="640" y="432" width="200" height="68" rx="7"/>
+    <text x="654" y="452" style="font-weight:600">Hardware realism</text>
+    <text class="tm" x="654" y="470">shots: finite-shot noise</text>
+    <text class="tm" x="654" y="488">noise_p: depolarising</text>
+
+    <path class="ar" d="M740,500 V513" marker-end="url(#ah)"/>
+
+    <rect class="k-nn" x="640" y="515" width="200" height="110" rx="7"/>
+    <text x="654" y="536" style="font-weight:600">Classical head (MLP)</text>
+    <text class="tm" x="654" y="555">[15 features ‖ cₜ]</text>
+    <text class="tm" x="654" y="573">→ 64 → 64 → 8</text>
+    <text class="mu" x="654" y="592">LeakyReLU(0.2)</text>
+    <text x="654" y="612" style="font-weight:600">innovations ε̂ ∈ ℝ⁸</text>
+
+    <rect class="k-nn dash" x="240" y="557" width="380" height="68" rx="7"/>
+    <text x="256" y="578" style="font-weight:600">Ablation · ClassicalGenerator · 6,024 parameters</text>
+    <text class="mu" x="256" y="597">z ~ N(0, I₁₅) goes straight into the identical head,</text>
+    <text class="mu" x="256" y="614">so any difference comes from the quantum circuit</text>
+    <path class="ar dash" d="M620,591 H638" marker-end="url(#ah)"/>
+
+    <path class="ar" d="M840,570 H876 V380 H898" marker-end="url(#ah)"/>
+    <text class="tm" x="882" y="470" transform="rotate(-90 882 470)" text-anchor="middle">fake ε̂</text>
+
+    <rect class="k-nn" x="900" y="285" width="220" height="160" rx="7"/>
+    <text class="tt" x="916" y="310">Discriminator D_φ</text>
+    <text class="tm" x="916" y="330">ConditionalDiscriminator</text>
+    <text x="916" y="352">input [ε ‖ cₜ] ∈ ℝ¹³</text>
+    <text x="916" y="372">→ 128 → 128 → 1 logit</text>
+    <text class="mu" x="916" y="392">spectral normalisation</text>
+    <text class="mu" x="916" y="412">18,433 parameters</text>
+    <text class="mu" x="916" y="432">scores real vs fake</text>
+
+    <path class="ar" d="M1120,365 H1158" marker-end="url(#ah)"/>
+
+    <rect class="k-game" x="1160" y="285" width="200" height="160" rx="7"/>
+    <text class="tt" x="1176" y="310">Game losses</text>
+    <text class="tm" x="1176" y="334">L_D = BCE(real→1, fake→0)</text>
+    <text class="tm" x="1176" y="354">L_G = BCE(fake→1)</text>
+    <text class="mu" x="1176" y="378">non-saturating GAN loss</text>
+    <text class="mu" x="1176" y="398">two-player game on V(G, D)</text>
+    <text class="mu" x="1176" y="418">G minimises, D maximises</text>
+
+    <rect class="k-plain" x="900" y="470" width="460" height="155" rx="7"/>
+    <text class="tt" x="916" y="495">Why 8 qubits for 8 assets</text>
+    <text x="916" y="519">The circuit's only randomness is z, one angle per qubit. With 6</text>
+    <text x="916" y="538">qubits, scenarios lay on a 6-dimensional surface and some assets</text>
+    <text x="916" y="557">were far too narrow (99% exceptions up to 17%). 8 qubits give the</text>
+    <text x="916" y="576">full 8 dimensions; 6 qubits is kept as an ablation. The circuit adds</text>
+    <text x="916" y="595">224 parameters (32 angles + 192 in cond_proj) to the shared head.</text>
+    <text class="tm" x="916" y="615">no quantum advantage is claimed</text>
+
+    <path class="ar" d="M420,642 V733" marker-end="url(#ah)"/>
+    <text class="tm" x="412" y="681" text-anchor="end">losses → game field ξ</text>
+    <path class="ar" d="M520,733 V642" marker-end="url(#ah)"/>
+    <text class="tm" x="528" y="681">updates θ (G) and φ (D)</text>
+
+    <!-- ===== Band 3: NASH ===== -->
+    <rect class="band" x="20" y="690" width="1360" height="300" rx="10"/>
+    <text class="bl" x="40" y="716">3 · NASH-EQUILIBRIUM TRAINING</text>
+
+    <rect class="k-game" x="40" y="735" width="640" height="235" rx="9"/>
+    <text class="tt" x="60" y="760">Level 1 · in-loop game dynamics (GameTrainer)</text>
+    <text class="tm" x="60" y="784">ξ(w) = ( ∇θ L_G , ∇φ L_D )   the game vector field</text>
+
+    <rect class="k-plain" x="60" y="798" width="185" height="72" rx="6"/>
+    <text x="74" y="818" style="font-weight:600">1 · Look-ahead</text>
+    <text class="tm" x="74" y="838">w½ = w − η ξ(w)</text>
+    <text class="mu" x="74" y="857">extragradient half-step</text>
+    <rect class="k-plain" x="270" y="798" width="185" height="72" rx="6"/>
+    <text x="284" y="818" style="font-weight:600">2 · Consensus</text>
+    <text class="tm" x="284" y="838">ξ ← ξ + γ ∇½‖ξ‖²</text>
+    <text class="mu" x="284" y="857">damps rotation, γ = 0.1</text>
+    <rect class="k-plain" x="480" y="798" width="185" height="72" rx="6"/>
+    <text x="494" y="818" style="font-weight:600">3 · Update</text>
+    <text class="tm" x="494" y="838">w ← w − η ξ(w½)</text>
+    <text class="mu" x="494" y="857">clipped at ‖ξ‖ ≤ 10</text>
+    <path class="ar" d="M245,834 H268" marker-end="url(#ah)"/>
+    <path class="ar" d="M455,834 H478" marker-end="url(#ah)"/>
+
+    <text x="60" y="894">Methods: simgd · altgd · optimistic · extragrad (+ consensus γ)</text>
+    <text class="mu" x="60" y="913">3,000 steps · batch 256 · lr_G 5e-3, lr_D 5e-4 · spectrally normalised critic</text>
+    <rect class="k-plain" x="60" y="926" width="605" height="32" rx="16"/>
+    <text x="76" y="947"><tspan style="font-weight:600">Every 250 steps</tspan><tspan class="mu"> · validation FZ0 → keep the best checkpoint · duality gap</tspan></text>
+
+    <path class="ar" d="M680,820 H738" marker-end="url(#ah)"/>
+
+    <rect class="k-game" x="720" y="735" width="640" height="235" rx="9"/>
+    <text class="tt" x="740" y="760">Level 2 · PSRO population meta-game</text>
+
+    <rect class="k-plain" x="740" y="785" width="150" height="70" rx="6"/>
+    <text x="754" y="805" style="font-weight:600">Population</text>
+    <text class="mu" x="754" y="824">6 G × 6 D checkpoints</text>
+    <text class="mu" x="754" y="842">that pass the gate</text>
+
+    <path class="ar" d="M890,820 H906" marker-end="url(#ah)"/>
+    <g>
+      <rect class="cell c2" x="910" y="785" width="16" height="16"/><rect class="cell c4" x="928" y="785" width="16" height="16"/><rect class="cell c1" x="946" y="785" width="16" height="16"/><rect class="cell c3" x="964" y="785" width="16" height="16"/>
+      <rect class="cell c3" x="910" y="803" width="16" height="16"/><rect class="cell c1" x="928" y="803" width="16" height="16"/><rect class="cell c2" x="946" y="803" width="16" height="16"/><rect class="cell c4" x="964" y="803" width="16" height="16"/>
+      <rect class="cell c1" x="910" y="821" width="16" height="16"/><rect class="cell c3" x="928" y="821" width="16" height="16"/><rect class="cell c4" x="946" y="821" width="16" height="16"/><rect class="cell c2" x="964" y="821" width="16" height="16"/>
+      <rect class="cell c4" x="910" y="839" width="16" height="16"/><rect class="cell c2" x="928" y="839" width="16" height="16"/><rect class="cell c3" x="946" y="839" width="16" height="16"/><rect class="cell c1" x="964" y="839" width="16" height="16"/>
+    </g>
+    <text class="tm" x="946" y="873" text-anchor="middle">Mᵢⱼ on validation</text>
+    <path class="ar" d="M982,820 H1048" marker-end="url(#ah)"/>
+
+    <rect class="k-plain" x="1050" y="785" width="140" height="70" rx="6"/>
+    <text x="1064" y="805" style="font-weight:600">Linear program</text>
+    <text class="tm" x="1064" y="824">solve_zero_sum(M)</text>
+    <text class="mu" x="1064" y="842">→ mixtures σ_G, τ_D</text>
+
+    <path class="ar" d="M1190,820 H1208" marker-end="url(#ah)"/>
+
+    <rect class="k-plain" x="1210" y="785" width="135" height="70" rx="6"/>
+    <text x="1224" y="805" style="font-weight:600">Best responses</text>
+    <text class="mu" x="1224" y="824">600 steps each</text>
+    <text class="mu" x="1224" y="842">sanity gate ≤ 10×</text>
+
+    <path class="ar" d="M1277,855 V893 H815 V857" marker-end="url(#ah)"/>
+    <text class="tm" x="1046" y="909" text-anchor="middle">repeat × 4 · gate tests typical and the 5% most volatile days</text>
+
+    <rect class="k-game" x="740" y="920" width="605" height="42" rx="6" style="fill:var(--surface)"/>
+    <text x="756" y="946"><tspan style="font-weight:600">Nash mixture G* = Σᵢ σᵢ Gᵢ</tspan><tspan class="mu"> · certificate: exploitability (NashConv) → 0</tspan></text>
+
+    <path class="ar" d="M1040,962 V1005 H230 V1063" marker-end="url(#ah)"/>
+    <text class="tm" x="640" y="999" text-anchor="middle">best single G and Nash mixture G* both generate scenarios</text>
+
+    <!-- ===== Band 4: RISK ===== -->
+    <rect class="band" x="20" y="1020" width="1360" height="250" rx="10"/>
+    <text class="bl" x="40" y="1046">4 · RISK ENGINE</text>
+
+    <rect class="k-risk" x="40" y="1065" width="250" height="185" rx="7"/>
+    <text class="tt" x="56" y="1090">Scenario generation</text>
+    <text x="56" y="1112">2,000 scenarios per day,</text>
+    <text x="56" y="1132">conditioned on that day's cₜ</text>
+    <text class="tm" x="56" y="1154">r̂ = σₜ ⊙ ε̂  (per asset)</text>
+    <text class="mu" x="56" y="1176">val 503 d · test 1,467 d</text>
+    <text class="tm" x="56" y="1200">shape (days, 2000, 8)</text>
+
+    <path class="ar" d="M290,1150 H318" marker-end="url(#ah)"/>
+
+    <rect class="k-risk" x="320" y="1065" width="250" height="185" rx="7"/>
+    <text class="tt" x="336" y="1090">Portfolio P&amp;L</text>
+    <text class="tm" x="336" y="1112">loss = −wᵀ r̂ (equal weight)</text>
+    <text x="336" y="1136">VaR 95% · VaR 99%</text>
+    <text x="336" y="1156">Expected Shortfall 97.5%</text>
+    <text class="mu" x="336" y="1180">+ calibrated variant: one scale</text>
+    <text class="mu" x="336" y="1200">fitted on validation FZ0</text>
+
+    <rect class="k-plain" x="600" y="1065" width="250" height="185" rx="7"/>
+    <text class="tt" x="616" y="1090">Industry baselines</text>
+    <text x="616" y="1114">Historical simulation, 250 d</text>
+    <text x="616" y="1134">Parametric normal</text>
+    <text x="616" y="1154">EWMA RiskMetrics, λ = 0.94</text>
+    <text x="616" y="1174">Filtered historical sim (FHS)</text>
+    <text class="mu" x="616" y="1198">fitted on past losses only</text>
+
+    <path class="ar" d="M445,1065 V1052 H1000 V1063" marker-end="url(#ah)"/>
+    <path class="ar" d="M850,1150 H878" marker-end="url(#ah)"/>
+
+    <rect class="k-risk" x="880" y="1065" width="480" height="185" rx="7"/>
+    <text class="tt" x="896" y="1090">Backtests on realised losses</text>
+    <text x="896" y="1114">Kupiec POF (exception rate)</text>
+    <text x="896" y="1134">Christoffersen (clustering)</text>
+    <text x="896" y="1154">Basel traffic light per 250 d</text>
+    <text x="896" y="1174">Acerbi–Szekely Z2 (ES)</text>
+    <text x="896" y="1194">Per-asset 99% coverage</text>
+    <text x="1130" y="1114">Pinball and FZ0 scores</text>
+    <text x="1130" y="1134">Diebold–Mariano vs FHS</text>
+    <text x="1130" y="1154">Wasserstein-1, kurtosis</text>
+    <text x="1130" y="1174">correlation error</text>
+    <text x="1130" y="1194">95% CI across seeds</text>
+    <text class="mu" x="896" y="1222">green zone = at most 4 exceptions at 99% in 250 days</text>
+
+    <path class="ar" d="M1120,1250 V1285 H300 V1343" marker-end="url(#ah)"/>
+    <text class="tm" x="710" y="1280" text-anchor="middle">tables, forecasts, plots, model, manifest</text>
+
+    <!-- ===== Band 5: SERVING ===== -->
+    <rect class="band" x="20" y="1300" width="1360" height="220" rx="10"/>
+    <text class="bl" x="40" y="1326">5 · REGISTRY, REPORTS &amp; SERVING</text>
+
+    <rect class="k-serve" x="40" y="1345" width="300" height="155" rx="7"/>
+    <text class="tt" x="56" y="1370">Run registry</text>
+    <text class="tm" x="56" y="1392">results/finance/&lt;run&gt;/ + manifest</text>
+    <text x="56" y="1414">champion: best validation FZ0</text>
+    <text x="56" y="1434">that passes Kupiec, no red zone,</text>
+    <text x="56" y="1454">every asset ≤ 3% exceptions</text>
+    <text class="tm" x="56" y="1478">report/index.html · report.md</text>
+
+    <path class="ar" d="M340,1412 H368" marker-end="url(#ah)"/>
+
+    <rect class="k-serve" x="370" y="1345" width="220" height="155" rx="7"/>
+    <text class="tt" x="386" y="1370">ScenarioService</text>
+    <text x="386" y="1394">cached, thread-safe</text>
+    <text x="386" y="1414">presets + next trading day</text>
+    <text x="386" y="1434">custom regimes rescale σ</text>
+    <text class="tm" x="386" y="1458">risk_report(c, weights)</text>
+
+    <path class="ar" d="M590,1412 H618" marker-end="url(#ah)"/>
+
+    <rect class="k-serve" x="620" y="1345" width="230" height="155" rx="7"/>
+    <text class="tt" x="636" y="1370">REST API · /v1</text>
+    <text class="tm" x="636" y="1392">health · ready · models</text>
+    <text class="tm" x="636" y="1412">presets · risk · scenarios</text>
+    <text class="tm" x="636" y="1432">backtests · report</text>
+    <text class="mu" x="636" y="1456">API key · request IDs</text>
+    <text class="mu" x="636" y="1476">one error schema</text>
+
+    <rect class="k-serve" x="880" y="1345" width="230" height="155" rx="7"/>
+    <text class="tt" x="896" y="1370">Dashboard · 6 pages</text>
+    <text x="896" y="1394">overview · comparison</text>
+    <text x="896" y="1414">backtest explorer</text>
+    <text x="896" y="1434">stress lab · Nash view</text>
+    <text x="896" y="1454">reports, import / export</text>
+
+    <path class="ar" d="M480,1500 V1510 H995 V1502" marker-end="url(#ah)"/>
+
+    <rect class="k-plain" x="1140" y="1345" width="220" height="155" rx="7"/>
+    <text class="tt" x="1156" y="1370">Engineering</text>
+    <text x="1156" y="1394">qnegan CLI · 39 tests</text>
+    <text x="1156" y="1414">CI with lint · Docker compose</text>
+    <text x="1156" y="1434">resumable parallel grid</text>
+    <text x="1156" y="1454">Kaggle / Colab notebook</text>
+    <text class="mu" x="1156" y="1476">checksummed result bundles</text>
+  </svg>
+  </figure>
+  <p class="hint">On a narrow screen, scroll the diagram sideways.</p>
+
+  <section>
+    <h2>Where each part lives</h2>
+    <div class="cards">
+      <div class="card">
+        <span class="tag" style="color:var(--data)">1 · Data</span>
+        <h3>Filtered, leakage-free inputs</h3>
+        <ul>
+          <li>GARCH volatility and all five conditions use information up to t−1 only.</li>
+          <li>The filter and every scaler are fitted on the training split, and tests check this.</li>
+        </ul>
+        <div class="files">qnegan/finance/data.py · qnegan/finance/volatility.py · configs/finance.yaml</div>
+      </div>
+      <div class="card">
+        <span class="tag" style="color:var(--qu)">2 · Hybrid GAN</span>
+        <h3>Quantum prior, classical decoder</h3>
+        <ul>
+          <li>8 qubits give one latent dimension per asset.</li>
+          <li>The ablation swaps the circuit for Gaussian noise and keeps everything else.</li>
+        </ul>
+        <div class="files">qnegan/quantum.py · qnegan/finance/models.py</div>
+      </div>
+      <div class="card">
+        <span class="tag" style="color:var(--game)">3 · Nash training</span>
+        <h3>Two levels, with safeguards</h3>
+        <ul>
+          <li>Level 1 changes the update rule and keeps the best validation checkpoint.</li>
+          <li>Level 2 mixes gated checkpoints with LP weights and reports exploitability.</li>
+        </ul>
+        <div class="files">qnegan/nash.py · qnegan/finance/psro.py · qnegan/pipeline.py</div>
+      </div>
+      <div class="card">
+        <span class="tag" style="color:var(--risk)">4 · Risk engine</span>
+        <h3>Backtested like a bank model</h3>
+        <ul>
+          <li>Portfolio and per-asset coverage, clustering, ES calibration and proper scores.</li>
+          <li>Diebold–Mariano tests say whether a gap to FHS is real or noise.</li>
+        </ul>
+        <div class="files">qnegan/finance/risk.py · qnegan/grid.py</div>
+      </div>
+      <div class="card">
+        <span class="tag" style="color:var(--serve)">5 · Registry and serving</span>
+        <h3>One champion, served everywhere</h3>
+        <ul>
+          <li>The champion is chosen on validation only and is the API and dashboard default.</li>
+          <li>Every output, including the report, is reachable from the dashboard and the API.</li>
+        </ul>
+        <div class="files">qnegan/registry.py · qnegan/report.py · app/api.py · app/dashboard.py</div>
+      </div>
+      <div class="card">
+        <span class="tag" style="color:var(--muted)">Operations</span>
+        <h3>Run anywhere, bring results home</h3>
+        <ul>
+          <li>The grid resumes after interruptions and runs detached in the background.</li>
+          <li>Kaggle/Colab runs come back as checksummed bundles.</li>
+        </ul>
+        <div class="files">qnegan/cli.py · qnegan/bundle.py · notebooks/train_colab_kaggle.ipynb · Dockerfile</div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <h2>v2 → v3 on the same test period</h2>
+    <p class="hint">Seed 0 development runs, test period 2020 to October 2025, 99% one-day VaR on the equal-weight portfolio (target 1% exceptions). The v3 quantum numbers here still use 6 qubits; the final 8-qubit, 3-seed results come from the full grid, which is running now.</p>
+    <div class="tablebox">
+      <table>
+        <thead>
+          <tr><th>Model</th><th class="num">v2 exceptions</th><th class="num">v3 exceptions</th><th class="num">v3 Kupiec p</th><th class="num">v3 worst 250 days</th><th class="num">v3 FZ0</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Filtered historical sim (baseline)</td><td class="num">1.43%</td><td class="num">1.43%</td><td class="num">0.12</td><td class="num"><span class="chip y">6 · yellow</span></td><td class="num">−3.71</td></tr>
+          <tr><td>Classical · QNE · single G</td><td class="num">2.32%</td><td class="num">1.23%</td><td class="num">0.40</td><td class="num"><span class="chip y">7 · yellow</span></td><td class="num">−3.78</td></tr>
+          <tr><td>Classical · QNE · Nash mixture, calibrated (champion)</td><td class="num">0.34%</td><td class="num">1.43%</td><td class="num">0.12</td><td class="num"><span class="chip y">9 · yellow</span></td><td class="num">−3.47</td></tr>
+          <tr><td>Quantum · QNE · single G (6 qubits)</td><td class="num">3.27%</td><td class="num">1.84%</td><td class="num">0.004</td><td class="num"><span class="chip r">11 · red</span></td><td class="num">−3.72</td></tr>
+          <tr><td>Quantum · QNE · Nash mixture (6 qubits)</td><td class="num">4.23%</td><td class="num">0.14%</td><td class="num">&lt; 0.001</td><td class="num"><span class="chip g">2 · green</span></td><td class="num">−2.86</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="notes">
+      <p>The volatility filter and validation-based checkpoint selection brought the classical single generator to the 1% target: it passes Kupiec and Christoffersen and beats FHS on FZ0, though not significantly (Diebold–Mariano p = 0.22).</p>
+      <p>The 6-qubit quantum generator now matches FHS on FZ0, but per-asset backtests showed some assets far too narrow. That led to the 8-qubit default being tested in the current grid. The quantum mixture is now too conservative instead of exploding: one diverged best response was caught by the sanity gate.</p>
+    </div>
+  </section>
+</div>

@@ -1,0 +1,9 @@
+.git
+__pycache__
+*.pyc
+.pytest_cache
+results_pilot
+results/finance_v2
+data
+notebooks
+mlruns

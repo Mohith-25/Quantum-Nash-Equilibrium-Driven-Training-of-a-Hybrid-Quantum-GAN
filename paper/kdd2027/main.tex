@@ -1,0 +1,610 @@
+%% KDD 2027 Research Track submission (second cycle). Double-blind: do not add author names.
+\documentclass[sigconf,anonymous,review]{acmart}
+
+\usepackage{booktabs}
+\usepackage{multirow}
+\usepackage{array}
+\usepackage{adjustbox}
+\usepackage{algorithm}
+\usepackage{algpseudocode}
+\usepackage{placeins}
+
+% the same generated numbers and table fragments as the long version; works from paper/kdd2027 locally
+% and from a flat Overleaf project that holds generated/ and figures/ next to this file
+\IfFileExists{generated/numbers.tex}{\def\gendir{generated}}{\def\gendir{../generated}}
+\graphicspath{{figures/}{../figures/}}
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+\input{\gendir/numbers}
+\makeatletter\newcommand{\tabinput}[1]{\@@input #1 }\makeatother
+\newcommand{\VaR}{\mathrm{VaR}}
+\newcommand{\ES}{\mathrm{ES}}
+\newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+
+\setcopyright{none}
+\acmConference[KDD '27]{Proceedings of the 33rd ACM SIGKDD Conference on Knowledge Discovery and Data Mining}{August 1--5, 2027}{San Jose, CA, USA}
+\acmYear{2027}
+\acmDOI{}
+\acmISBN{}
+
+\begin{document}
+
+\title{Does Nash-Seeking Training Help Generative Tail-Risk Models? A Backtested Study of a Hybrid Quantum GAN for Value-at-Risk}
+
+\author{Anonymous Author(s)}
+\affiliation{\institution{Anonymous Institution}\country{}}
+
+\begin{abstract}
+Generative models can produce joint loss scenarios for any portfolio, but GAN training is a two-player game that gradient methods often fail to settle, and the usual evaluation by distribution distances says little about whether the resulting Value-at-Risk (VaR) and Expected Shortfall (ES) would pass a regulator's backtests. We study a regime-conditioned GAN for one-day VaR and ES on eight ETFs, whose generator draws its randomness from a six-qubit parameterised circuit and sits on a per-asset GARCH filter. Training seeks a Nash equilibrium at two levels: extragradient with a consensus term inside the loop, and a PSRO meta-game over checkpoints solved exactly by linear programming. All models are chosen on validation data and backtested on 2020--2025, which contains the COVID crash and the 2022 rate shock, against four industry baselines with Kupiec, Christoffersen, Basel, $Z_2$ and FZ0 tests. In five-seed experiments the Nash-seeking optimizer gave the quantum generator its most stable forecasts, but plain alternating gradient descent was best for a classical generator, and a quantum and a classical prior with the same latent dimension could not be told apart. A tail-sensitive FZ0 payoff repaired the meta-game's unreliable mixtures, though it always selected a single generator, and a stress-inclusive validation set let every classical seed pass the coverage test. The best models matched filtered historical simulation and did not beat it.
+\end{abstract}
+
+\begin{CCSXML}
+<ccs2012>
+<concept><concept_id>10010147.10010257.10010293.10010294</concept_id><concept_desc>Computing methodologies~Neural networks</concept_desc><concept_significance>500</concept_significance></concept>
+<concept><concept_id>10010405.10010455.10010460</concept_id><concept_desc>Applied computing~Economics</concept_desc><concept_significance>300</concept_significance></concept>
+<concept><concept_id>10010520.10010521.10010542.10010550</concept_id><concept_desc>Computer systems organization~Quantum computing</concept_desc><concept_significance>100</concept_significance></concept>
+</ccs2012>
+\end{CCSXML}
+\ccsdesc[500]{Computing methodologies~Neural networks}
+\ccsdesc[300]{Applied computing~Economics}
+\ccsdesc[100]{Computer systems organization~Quantum computing}
+
+\keywords{generative adversarial networks, Nash equilibrium, PSRO, Value-at-Risk, Expected Shortfall, backtesting, quantum machine learning}
+
+\maketitle
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+Banks hold capital against the losses their trading books could suffer. Under the Basel FRTB rules that capital is set by Expected Shortfall (ES) at 97.5\%, while the model is still judged by counting how often daily losses exceed its 99\% Value-at-Risk (VaR) \cite{basel2019}. Both directions of error cost money: too many exceptions in 250 days push the model into the yellow or red zone and raise the capital charge, and a model that is too cautious ties up capital for nothing. Historical simulation adapts slowly, normal and EWMA models have thin tails, and filtered historical simulation (FHS) \cite{baroneadesi1999}, the strongest standard method, can only replay moves the market has already made.
+
+A conditional generative model could do more: if it learns the joint distribution of returns given the current regime, one scenario set serves any portfolio. GANs have been used this way \cite{takahashi2019,wiese2020,fu2019cgan,cont2022tailgan}, but their training is a zero-sum game, and simultaneous or alternating gradient descent tends to circle the equilibrium instead of reaching it \cite{mescheder2017,gidel2019}. Equilibrium-seeking optimizers (optimistic, extragradient and consensus methods \cite{daskalakis2018,gidel2019,mescheder2017}) and mixed-equilibrium methods \cite{arora2017,hsieh2019,lanctot2017} were developed for this, yet they are evaluated on images and toy problems. Quantum generators raise a second question: a circuit samples from a Born distribution, behaves like a mixed strategy, and could later load scenarios for quantum amplitude estimation \cite{zoufal2019,woerner2019}. Whether either ingredient helps a risk model has not been tested with the backtests a model-validation team would run.
+
+We ask two questions on real data. Does equilibrium-seeking training make a generative VaR/ES model better or more reliable? And does a quantum latent prior add anything over a classical one of matched size? Our contributions are:
+\begin{itemize}
+  \item A regime-conditioned hybrid generator on top of a per-asset GARCH filter, trained with extragradient plus consensus in the loop and an exactly solved PSRO meta-game over checkpoints, including a \emph{tail-sensitive} meta-game whose payoff is FZ0 by validation block (Section~\ref{sec:method}).
+  \item A regulatory-grade protocol: selection on validation only, backtests on a crisis period against four baselines with coverage, independence, Basel, ES and strictly consistent scoring tests, Diebold--Mariano tests and per-asset coverage (Section~\ref{sec:eval}).
+  \item Five-seed experiments that separate the optimizer from the prior: four optimizers, matched quantum and classical controls, two validation schemes and two meta-game payoffs (Section~\ref{sec:results}).
+  \item Negative findings stated plainly: no gain from the quantum prior, an optimizer effect that depends on the generator, and equilibrium diagnostics that do not track tail quality (Section~\ref{sec:discussion}).
+\end{itemize}
+The circuit is simulated exactly on a CPU, and we claim no quantum advantage.
+
+%=====================================================================
+\section{Related Work}
+%=====================================================================
+\textbf{Generative models for financial risk.} Conditional GANs have produced VaR and ES with a backtest against historical simulation \cite{fu2019cgan}. A comparative review evaluates conditional GANs, diffusion and signature models for VaR with distribution distances, autocorrelation and backtests \cite{ericson2024}. Tail-GAN trains the generator with a loss built on the joint elicitability of VaR and ES \cite{cont2022tailgan}, the same property behind our FZ0 score. Quant GANs \cite{wiese2020} and Takahashi et al.\ \cite{takahashi2019} check stylised facts. We know of no study that reports, for one multi-asset portfolio over a crisis test period, coverage, independence, Basel zones, an ES backtest, a strictly consistent joint score with significance tests against FHS and per-asset coverage together.
+
+\textbf{GAN training as a game.} The game vector field of a GAN has a rotational part \cite{mescheder2017}. Optimistic GD \cite{daskalakis2018}, extragradient \cite{korpelevich1976,gidel2019} and consensus optimisation \cite{mescheder2017} damp it, and the duality gap \cite{grnarova2019,sidheekh2021} measures distance from equilibrium. Mixtures of generators can approximate equilibria that no single network reaches \cite{arora2017,hsieh2019}, and PSRO \cite{lanctot2017}, built on the double oracle \cite{mcmahan2003}, grows populations and solves the meta-game between them. These methods have not, to our knowledge, been compared on a risk-forecasting task with regulatory backtests.
+
+\textbf{Quantum generative models.} Quantum GANs \cite{lloyd2018,dallairedemers2018} have loaded distributions for option pricing \cite{zoufal2019} and served as learned priors for classical decoders \cite{rudolph2022}; most financial applications are unconditional \cite{qgansurvey2025}. We use the hybrid design with data re-uploading \cite{perezsalinas2020} to condition on the regime.
+
+%=====================================================================
+\section{Problem and Data}\label{sec:data}
+%=====================================================================
+The portfolio holds eight ETFs in equal weights (SPY, QQQ, IWM, EFA, EEM, TLT, HYG, GLD), covering US and international equity, Treasuries, high-yield credit and gold. We use \NumPriceRows{} daily adjusted closes from \NumPriceFirst{} to \NumPriceLast{} from Yahoo Finance, without winsorising, and split by date: training 2008--2017 (including the financial crisis), validation 2018--2019 and test 2020 to October 2025 (\NumTestDays{} days with the COVID crash, the 2022 rate shock and the April 2025 sell-off). Every modelling decision uses validation data. Three design choices (the volatility filter, a sanity gate and a per-asset champion condition) were made after test results from an earlier version had been seen, so the test period is held out from fitting and selection but not entirely from design; we report forecasts issued after the October 2025 cut-off separately (Appendix~\ref{app:live}).
+
+\textbf{Volatility filter.} Each asset's return is written $r_{i,t}=\sigma_{i,t}\varepsilon_{i,t}$ with a GARCH(1,1) forecast $\sigma^2_{i,t}=\omega_i+\alpha_i r^2_{i,t-1}+\beta_i\sigma^2_{i,t-1}$ \cite{bollerslev1986} fitted on training data and applied causally. The GAN learns the joint, conditional distribution of the standardised innovations $\varepsilon_t$; filtering cuts SPY's excess kurtosis from \NumKurtRawSpy{} to \NumKurtFiltSpy, but the innovations stay fat-tailed and dependent across assets.
+
+\textbf{Regime and task.} The condition $c_t\in\mathbb{R}^5$ holds the log 5- and 20-day volatility, the 5-day return and the 60-day drawdown of the equal-weight market factor, and the 60-day average pairwise correlation, all known at $t-1$. We want a generator $G(z,c_t)$ whose scenarios $\hat r^{(k)}_t=\sigma_t\odot G(z^{(k)},c_t)$ follow the conditional law of $r_t$. Each scenario gives a portfolio loss $\ell^{(k)}_t=-\sum_i w_i(e^{\hat r^{(k)}_{i,t}}-1)$, and 2,000 scenarios per day give $\VaR_{95}$, $\VaR_{97.5}$, $\VaR_{99}$ and $\ES_{97.5}$.
+
+%=====================================================================
+\section{Method}\label{sec:method}
+%=====================================================================
+Figure~\ref{fig:arch} shows the pipeline.
+
+\begin{figure*}[t]
+\centering
+\includegraphics[width=0.78\textwidth]{fig_architecture.pdf}
+\caption{Pipeline. Prices become regime features and per-asset GARCH scales (1); a hybrid generator and a conditional critic (2) are trained as a two-level game (3); scenarios become VaR and ES, are calibrated on validation, backtested, and the champion is served (4).}
+\label{fig:arch}
+\end{figure*}
+
+\textbf{Generator and critic.} A circuit with $n$ qubits and four layers rotates qubit $i$ in layer $l$ by $\phi_{l,i}=z_i+\theta_{l,i}+(W_lc_t+b_l)_i$, with latent $z\in[-\pi,\pi]^n$, trainable offsets $\theta$ and the regime re-uploaded through a learned projection; each layer ends with a chain of CZ gates (Appendix~\ref{app:circuit}). The $n$ expectations $\langle Z_i\rangle$ and $n-1$ correlators $\langle Z_iZ_{i+1}\rangle$, together with $c_t$, feed a two-layer MLP head (64 units) that outputs the eight innovations. With $n=6$ the generator has 5,936 parameters. The classical controls use the same head with a Gaussian latent of dimension 11 (5,768 parameters) or 6 (5,904 parameters, head width matched automatically). The critic is a conditional MLP with spectral normalisation \cite{miyato2018}.
+
+\textbf{Level 1: extragradient with consensus.} With non-saturating BCE losses and the game field $\xi(w)=(\nabla_\theta L_G,\nabla_\phi L_D)$, we use $\tilde\xi=\xi+\gamma\nabla\tfrac12\|\xi\|^2$ ($\gamma=0.1$, one Hessian--vector product) and the extragradient update $w_{t+1}=w_t-\eta\tilde\xi(w_t-\eta\tilde\xi(w_t))$, both steps through Adam with the moments restored after the trial step. Every 250 of 3,000 steps we score the generator's $(\VaR_{97.5},\ES_{97.5})$ on validation with FZ0 and keep the best checkpoint; we also log a 50-step estimate of the duality gap, a lower bound on the true gap. The other optimizers in the comparison (alternating GDA, optimistic GD, plain extragradient) share losses, learning rates, clipping and checkpointing. Appendix Figure~\ref{fig:dynamics} shows why the update rule matters on the simplest zero-sum game.
+
+
+\textbf{Level 2: PSRO meta-game.} Six checkpoints of each player form the initial populations. Under the \emph{GAN-value} payoff $M_{ij}=V(G_i,D_j)$ on a fixed validation batch, the mixed equilibrium
+\begin{equation}\min_{\sigma\in\Delta}\max_{\tau\in\Delta}\sigma^\top M\tau\end{equation}
+is solved exactly as a pair of linear programs. Four rounds add 600-step best responses for each player; a sanity gate rejects any generator whose output scale on validation or on the most volatile training days is off by more than a factor of ten. The final model samples each scenario from $G_i$ with probability $\sigma_i$. Because the GAN value rewards fooling the critic on average, while VaR and ES depend only on the far tail, the \emph{FZ0 payoff} replaces the critic player by the choice of validation period: the validation days are cut into eight blocks and $M_{ij}$ is the FZ0 of $G_i$ on block $j$, so the equilibrium minimises the worst block's score.
+
+\textbf{Calibration, champion and stress-inclusive validation.} One factor $k\in[0.5,3]$ per generator rescales VaR and ES to minimise validation FZ0; we report calibrated and raw forecasts. A champion must pass Kupiec at 99\%, have no red-zone window and keep every asset's own 99\% exception rate at or below 3\% on validation, and is then the lowest-FZ0 candidate. Because 2018--2019 contains no crash, a second \emph{blocked} scheme holds out July--December 2011, August 2015--February 2016 and 2018--2019, with a 60-day embargo around each block so that no training feature overlaps validation; filters and scalers are refitted on the remaining days.
+
+%=====================================================================
+\section{Evaluation Protocol}\label{sec:eval}
+%=====================================================================
+Exceptions, the Kupiec \cite{kupiec1995} and Christoffersen \cite{christoffersen1998} tests, the Basel traffic light and per-asset coverage use $\VaR_{99}$. Scores use the pair $(\VaR_{97.5},\ES_{97.5})$: the Acerbi--Szekely $Z_2$ test \cite{acerbi2014} with a Monte Carlo $p$-value and the FZ0 loss of Patton, Ziegel and Chen \cite{patton2019}, strictly consistent for VaR and ES jointly \cite{fissler2016},
+\begin{equation}
+\mathrm{FZ0}(y,v,e)=-\frac{\mathbb{1}\{y\le v\}(v-y)}{a\,e}+\frac{v}{e}+\log(-e)-1,
+\end{equation}
+with $v=-\VaR$, $e=-\ES$ and $a=0.025$. The $\log(-e)$ term penalises an inflated ES, so caution alone does not score well. Diebold--Mariano tests \cite{diebold1995} with Newey--West variance compare daily FZ0 against FHS, the strongest of four baselines (historical simulation, rolling normal, EWMA RiskMetrics \cite{riskmetrics1996} and FHS). Multi-seed results report the mean, standard deviation and number of seeds passing Kupiec at 5\%. Appendix~\ref{app:eval} gives the full criteria.
+
+%=====================================================================
+\section{Results}\label{sec:results}
+
+%=====================================================================
+\subsection{One-run comparison against the baselines}
+Table~\ref{tab:main} compares one quantum and one classical run (seed 0) with the baselines on the test period. By FZ0 the classical single generator ($-3.779$), its calibrated version and the quantum single generator ($-3.724$) scored better than FHS ($-3.712$), and the classical generator passed every coverage test with a lower average VaR than FHS. None of these differences is significant under Diebold--Mariano. The quantum single generator failed Kupiec, and its red-zone windows all fall in the 2022 rate shock (VaR paths in Appendix Figure~\ref{fig:backtest}), when stocks and long bonds fell together (Figure~\ref{fig:traffic}). Calibration fitted on the calm validation years had $k<1$ and cost both single generators their Kupiec pass. The GAN-value mixtures were the least reliable models: the classical one understated risk and needed $k=\NumMainCKMix$, the quantum one was far too cautious. The validation champion (the calibrated classical mixture) matched FHS's coverage exactly but had a significantly worse FZ0 ($p=0.017$), because its VaR jumped above 15\% in March 2020 and FZ0 punishes an inflated ES. Four repeat runs of the quantum model put its mean FZ0 at \NumMainVarFzMean, equal to FHS, and showed that two runs differing only in CPU thread count select different checkpoints (Appendix~\ref{app:extra}).
+
+
+\begin{table*}[t]
+\caption{Test period (2020--Oct 2025, 1,467 days), one run per generator. Exceptions, Kupiec, conditional coverage (CC) and Basel windows at $\VaR_{99}$; $Z_2$, its $p$, FZ0 and Diebold--Mariano (DM, against FHS) at $(\VaR_{97.5},\ES_{97.5})$. Bold: passes Kupiec and CC at 5\%. cal.: rescaled on validation. $^\dagger$validation champion.}
+\label{tab:main}
+\small
+\setlength{\tabcolsep}{3.4pt}
+\begin{tabular}{lrrrrrrrrrr}
+\toprule
+Model & Exc.\,(\%) & Kupiec $p$ & CC $p$ & Max/250 & Red (\%) & VaR$_{99}$ (\%) & $Z_2$ & $Z_2$ $p$ & FZ0 & DM $p$ \\
+\midrule
+\tabinput{\gendir/tab_main.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{kdd_traffic_light.pdf}
+\caption{Exceptions of the 99\% VaR in the trailing 250 days (Basel green, yellow and red bands) for FHS, historical simulation, the champion and the quantum single generator.}
+\label{fig:traffic}
+\end{figure}
+
+
+\textbf{Scenario realism.} Following the stylised-fact checks of \cite{takahashi2019,wiese2020}, Appendix Figure~\ref{fig:stylized} compares one generated draw per test day with the realised returns. The bodies match closely (Wasserstein-1 of \NumMainQWone{} and \NumMainCWone{} in units of daily loss), but the generated paths have more excess kurtosis than the data (\NumSfQKurt{} quantum, \NumSfCKurt{} classical, against \NumSfRealKurt) and yet smaller extremes, so they put extra mass in the moderate tail and too little at the very end. The classical generator turned TLT's weak negative correlation with equities (\NumSfRealTltEq) into a strong one (\NumSfCTltEq), and the quantum generator understated how closely high-yield credit moves with equities (\NumSfQHygEq{} against \NumSfRealHygEq).
+
+
+\subsection{Which optimizer helps?}
+Table~\ref{tab:opt} and Figure~\ref{fig:opt} train the six-qubit and the 11-latent classical generator with four optimizers, five seeds each, everything else fixed. For the quantum generator QNE was best: lowest mean FZ0 (\NumFzquantumSixqnesingle) with by far the smallest spread, the fewest exceptions in the worst 250-day window, and \NumKupquantumSixqnesingle{} Kupiec passes. Alternating GDA averaged \NumFzquantumSixaltgdasingle{} because one seed broke down, and optimistic GD failed badly. For the classical generator plain alternating GDA was best (\NumExcclassicalElevenaltgdasingle\% exceptions, \NumKupclassicalElevenaltgdasingle{} passes, FZ0 \NumFzclassicalElevenaltgdasingle), ahead of QNE (\NumFzclassicalElevenqnesingle). No quantum seed under any optimizer was significantly better than FHS. The duality gap did not track tail quality: classical extragradient ended with the smallest gap of all configurations and the worst classical FZ0 (Appendix~\ref{app:extra}).
+
+\begin{table*}[t]
+\caption{Optimizer comparison on the test period, single generators and the QNE mixture, mean $\pm$ s.d.\ over seeds. Kupiec: seeds passing at 5\%. DM $<$FHS: seeds significantly better than FHS.}
+\label{tab:opt}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{llccccccccc}
+\toprule
+Generator & Optimizer & Seeds & Exc.\ (\%) & Kupiec & Max/250 & Red (\%) & $Z_2$ & $Z_2$ $p$ & FZ0 & DM $<$FHS \\
+\midrule
+\tabinput{\gendir/tab_optimizers_a.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{kdd_optimizers.pdf}
+\caption{Optimizer comparison, one dot per seed, bar at the median. (a) 99\% exception rate; (b) FZ0. Triangles: values beyond the axis. Dashed: FHS; dotted: 1\% target.}
+\label{fig:opt}
+\end{figure}
+
+\subsection{Does the quantum prior help?}
+The six-qubit generator has six random angles for eight assets, while the classical control in the one-run comparison had eleven Gaussian inputs, and every quantum run under-covered at least one asset. Table~\ref{tab:controls} and Figure~\ref{fig:controls} test whether the latent dimension explains this, with QNE training and five seeds. It does not. Eight qubits made things worse (\NumCtlExcquantumEightqnesingle\% exceptions, worst asset \NumCtlWorstquantumEightqnesingle\%, unstable FZ0), and the six-dimensional classical latent had the lowest and most consistent worst-asset rate (\NumCtlWorstclassicalSixqnesingle\%). With the latent dimension matched, the quantum and classical priors gave practically the same forecasts: FZ0 \NumCtlFzquantumSixqnesingle{} against \NumCtlFzclassicalSixqnesingle{} and exception rates of \NumCtlExcquantumSixqnesingle\% against \NumCtlExcclassicalSixqnesingle\%. Under-coverage of some asset appears in every generator, so it seems to come from the shared design, one small head producing all eight innovations.
+
+\begin{table*}[t]
+\caption{Matched controls, QNE training, mean $\pm$ s.d.\ over seeds. Params read from run manifests. Worst asset: highest single-asset 99\% exception rate.}
+\label{tab:controls}
+\scriptsize
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{lcccccccc}
+\toprule
+Generator & Params & Latent & Seeds & Exc.\ (\%) & Kupiec & FZ0 & Worst asset (\%) & Corr.\ err. \\
+\midrule
+\tabinput{\gendir/tab_controls.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{kdd_controls.pdf}
+\caption{Matched controls, one dot per seed. (a) Worst single-asset 99\% exception rate; (b) FZ0, FHS dashed. Q: quantum, C: classical with the given latent dimension.}
+\label{fig:controls}
+\end{figure}
+
+\subsection{Selection: validation scheme and meta-game payoff}
+Table~\ref{tab:validation} and Figure~\ref{fig:valpay}(a) compare the two validation schemes. For the classical generator the stress-inclusive blocks worked: all five seeds passed Kupiec on test, calibrated or not, against \NumValCalKupclassicalEleven{} calibrated under the single period. For the quantum generator exceptions rose. The calibration factors stayed near one under both schemes, so the gain came from different checkpoints and training days, not from rescaling. Neither scheme's champion passed Kupiec on test (\NumChampSingleTestExc\% and \NumChampBlockedTestExc\% exceptions), although both scored better than FHS on FZ0 by amounts that could be chance (DM $p=\NumChampSingleTestDMp$ and \NumChampBlockedTestDMp).
+
+Figure~\ref{fig:valpay}(b) and Appendix Table~\ref{tab:payoff} compare the meta-game payoffs. For the quantum generator the FZ0 payoff repaired the mixtures: raw exception rates fell from \NumPsroExcquantumSixraw\% to \NumPsroExcquantumSixfzZeropsroraw\% and Kupiec passes rose from \NumPsroKupquantumSixraw{} to \NumPsroKupquantumSixfzZeropsroraw. For the classical generator, whose GAN-value mixtures were already reasonable, little changed. Every FZ0 equilibrium, however, put all its weight on one generator: in practice the tail-sensitive meta-game acts as a minimax model-selection rule, keeping the checkpoint whose worst validation period is least bad, rather than a mixture.
+
+\begin{table*}[t]
+\caption{Single and blocked validation, QNE training. Step: selected checkpoint; $k$: calibration factors; Exc.: test exception rate of the single generator; Kupiec: seeds passing on test, raw and calibrated.}
+\label{tab:validation}
+\scriptsize
+\begin{tabular}{llccccccc}
+\toprule
+Generator & Validation & Seeds & Step & $k$ single & $k$ mixture & Exc.\ (\%) & Kupiec & Kupiec cal. \\
+\midrule
+\tabinput{\gendir/tab_validation.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\columnwidth]{kdd_validation_payoff.pdf}
+\caption{(a) Single generator, test 99\% exceptions under single (circles) and blocked (diamonds) validation. (b) Calibrated PSRO mixture under the GAN-value (circles) and FZ0 (diamonds) payoff. Orange: quantum; blue: classical; one marker per seed.}
+\label{fig:valpay}
+\end{figure}
+
+\subsection{Ablations and forward track}
+\begin{table}[t]
+\caption{Ablations of the six-qubit QNE model, finished seeds only.}
+\label{tab:ablations}
+\scriptsize
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lccccc}
+\toprule
+Configuration & Seeds & Exc.\ (\%) & Kupiec & FZ0 & Worst (\%) \\
+\midrule
+\tabinput{\gendir/tab_ablations.tex}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+Without the volatility filter no seed passed Kupiec and exceptions averaged 7.82\%; an EWMA filter recovered only part of the gap, and depolarising noise of 1\% per layer raised exceptions to 4.43\% (two or three finished seeds per ablation, Table~\ref{tab:ablations}). After the training cut-off the champion produced \NumLiveAllDays{} scored daily forecasts, \NumLiveBackfillDays{} backfilled and \NumLiveLiveDays{} issued live; the 95\% VaR and the 90\% range were too wide, and the single 99\% breach is consistent with the target but the test has little power (Appendix~\ref{app:live}).
+
+%=====================================================================
+\section{Discussion}\label{sec:discussion}
+%=====================================================================
+\textbf{What helped.} The volatility filter did most of the work: with it the best generators matched FHS and reacted to a crash within days, without it every seed failed. Selecting checkpoints on validation FZ0 and gating best responses each prevented a failure we observed. A stress-inclusive validation set made the classical model's coverage reliable.
+
+\textbf{What did not.} The quantum prior added nothing over a classical latent of the same dimension, and more qubits made training less stable. The Nash-seeking optimizer stabilised the quantum generator, consistent with our synthetic experiments (Appendix~\ref{app:toy}), but the classical generator did best with plain alternating GDA, so the benefit depends on the generator. The equilibrium diagnostics behaved as intended in a narrow sense (the duality gap fell, the meta-game value settled near $-2\log 2$) but did not follow the quality of the tail forecasts, which peaked early in training while the gap kept shrinking. Both diagnostics rely on approximate best responses and are lower bounds.
+
+\textbf{Mixtures and the tail.} GAN-value mixtures are the most principled output of the game but were the least reliable forecasts. Aiming the meta-game at the tail fixed this, yet only by selecting one generator. Rewarding genuine mixing would need a payoff on the mixture's pooled scenarios, which is not linear in $\sigma$.
+
+\textbf{Limitations.} One equal-weight portfolio of US-listed ETFs at a one-day horizon; five seeds, two or three for ablations; results reproducible for a fixed seed and thread count but not across thread counts; a test period that informed three design choices; a short forward track; exact simulation of the circuit only.
+
+%=====================================================================
+\section{Conclusion}
+%=====================================================================
+On a real multi-asset VaR/ES task, judged with regulatory backtests, equilibrium-seeking GAN training stabilised a small quantum generator but did not help a classical one, and a quantum latent prior performed exactly like a matched classical latent. The ingredients that mattered were conventional: volatility filtering, selection on a proper scoring rule, a validation set with stress episodes, and a tail-aware selection rule in the meta-game. The best models matched filtered historical simulation without beating it. We will release the code, configurations and stored run outputs on publication; every table and number in this paper is generated from those outputs.
+
+%=====================================================================
+\FloatBarrier
+\begin{thebibliography}{99}
+
+\bibitem{acerbi2014} C.~Acerbi and B.~Szekely. 2014. Backtesting expected shortfall. \emph{Risk} (December 2014).
+
+\bibitem{arora2017} S.~Arora, R.~Ge, Y.~Liang, T.~Ma and Y.~Zhang. 2017. Generalization and equilibrium in generative adversarial nets (GANs). In \emph{Proc.\ ICML}.
+
+\bibitem{baroneadesi1999} G.~Barone-Adesi, K.~Giannopoulos and L.~Vosper. 1999. VaR without correlations for portfolios of derivative securities. \emph{Journal of Futures Markets} 19, 5, 583--602.
+
+\bibitem{basel2019} Basel Committee on Banking Supervision. 2019. \emph{Minimum capital requirements for market risk}. Bank for International Settlements.
+
+\bibitem{bollerslev1986} T.~Bollerslev. 1986. Generalized autoregressive conditional heteroskedasticity. \emph{Journal of Econometrics} 31, 3, 307--327.
+
+\bibitem{christoffersen1998} P.~F.~Christoffersen. 1998. Evaluating interval forecasts. \emph{International Economic Review} 39, 4, 841--862.
+
+\bibitem{cont2022tailgan} R.~Cont, M.~Cucuringu, R.~Xu and C.~Zhang. 2022. Tail-GAN: Learning to simulate tail risk scenarios. arXiv:2203.01664.
+
+\bibitem{dallairedemers2018} P.-L.~Dallaire-Demers and N.~Killoran. 2018. Quantum generative adversarial networks. \emph{Physical Review A} 98, 012324.
+
+\bibitem{daskalakis2018} C.~Daskalakis, A.~Ilyas, V.~Syrgkanis and H.~Zeng. 2018. Training GANs with optimism. In \emph{Proc.\ ICLR}.
+
+\bibitem{diebold1995} F.~X.~Diebold and R.~S.~Mariano. 1995. Comparing predictive accuracy. \emph{Journal of Business \& Economic Statistics} 13, 3, 253--263.
+
+\bibitem{ericson2024} L.~Ericson, X.~Zhu, X.~Han, R.~Fu, S.~Li, S.~Guo and P.~Hu. 2024. Deep generative modeling for financial time series with application in VaR: A comparative review. arXiv:2401.10370.
+
+\bibitem{fissler2016} T.~Fissler and J.~F.~Ziegel. 2016. Higher order elicitability and Osband's principle. \emph{Annals of Statistics} 44, 4, 1680--1707.
+
+\bibitem{fu2019cgan} R.~Fu, J.~Chen, S.~Zeng, Y.~Zhuang and A.~Sudjianto. 2019. Time series simulation by conditional generative adversarial net. arXiv:1904.11419.
+
+\bibitem{gidel2019} G.~Gidel, H.~Berard, G.~Vignoud, P.~Vincent and S.~Lacoste-Julien. 2019. A variational inequality perspective on generative adversarial networks. In \emph{Proc.\ ICLR}.
+
+\bibitem{goodfellow2014} I.~Goodfellow et al. 2014. Generative adversarial nets. In \emph{Advances in NeurIPS}.
+
+\bibitem{grnarova2019} P.~Grnarova, K.~Y.~Levy, A.~Lucchi, N.~Perraudin, I.~Goodfellow, T.~Hofmann and A.~Krause. 2019. A domain agnostic measure for monitoring and evaluating GANs. In \emph{Advances in NeurIPS}.
+
+\bibitem{hsieh2019} Y.-P.~Hsieh, C.~Liu and V.~Cevher. 2019. Finding mixed Nash equilibria of generative adversarial networks. In \emph{Proc.\ ICML}, 2810--2819.
+
+\bibitem{korpelevich1976} G.~M.~Korpelevich. 1976. The extragradient method for finding saddle points and other problems. \emph{Ekonomika i Matematicheskie Metody} 12, 747--756.
+
+\bibitem{kupiec1995} P.~H.~Kupiec. 1995. Techniques for verifying the accuracy of risk measurement models. \emph{Journal of Derivatives} 3, 2, 73--84.
+
+\bibitem{lanctot2017} M.~Lanctot et al. 2017. A unified game-theoretic approach to multiagent reinforcement learning. In \emph{Advances in NeurIPS}.
+
+\bibitem{lloyd2018} S.~Lloyd and C.~Weedbrook. 2018. Quantum generative adversarial learning. \emph{Physical Review Letters} 121, 040502.
+
+\bibitem{mcmahan2003} H.~B.~McMahan, G.~J.~Gordon and A.~Blum. 2003. Planning in the presence of cost functions controlled by an adversary. In \emph{Proc.\ ICML}.
+
+\bibitem{mescheder2017} L.~Mescheder, S.~Nowozin and A.~Geiger. 2017. The numerics of GANs. In \emph{Advances in NeurIPS}.
+
+\bibitem{miyato2018} T.~Miyato, T.~Kataoka, M.~Koyama and Y.~Yoshida. 2018. Spectral normalization for generative adversarial networks. In \emph{Proc.\ ICLR}.
+
+\bibitem{patton2019} A.~J.~Patton, J.~F.~Ziegel and R.~Chen. 2019. Dynamic semiparametric models for expected shortfall (and Value-at-Risk). \emph{Journal of Econometrics} 211, 2, 388--413.
+
+\bibitem{perezsalinas2020} A.~P\'erez-Salinas, A.~Cervera-Lierta, E.~Gil-Fuster and J.~I.~Latorre. 2020. Data re-uploading for a universal quantum classifier. \emph{Quantum} 4, 226.
+
+\bibitem{qgansurvey2025} 2025. A survey of quantum generative adversarial networks: Architectures, use cases, and real-world implementations. arXiv:2506.18002.
+
+\bibitem{riskmetrics1996} J.P.~Morgan/Reuters. 1996. \emph{RiskMetrics Technical Document} (4th ed.).
+
+\bibitem{rudolph2022} M.~S.~Rudolph, N.~B.~Toussaint, A.~Katabarwa, S.~Johri, B.~Peropadre and A.~Perdomo-Ortiz. 2022. Generation of high-resolution handwritten digits with an ion-trap quantum computer. \emph{Physical Review X} 12, 031010.
+
+\bibitem{schuld2019} M.~Schuld, V.~Bergholm, C.~Gogolin, J.~Izaac and N.~Killoran. 2019. Evaluating analytic gradients on quantum hardware. \emph{Physical Review A} 99, 032331.
+
+\bibitem{sidheekh2021} S.~Sidheekh, A.~Aimen and N.~C.~Krishnan. 2021. On characterizing GAN convergence through proximal duality gap. In \emph{Proc.\ ICML}, 9660--9670.
+
+\bibitem{takahashi2019} S.~Takahashi, Y.~Chen and K.~Tanaka-Ishii. 2019. Modeling financial time-series with generative adversarial networks. \emph{Physica A} 527, 121261.
+
+\bibitem{wiese2020} M.~Wiese, R.~Knobloch, R.~Korn and P.~Kretschmer. 2020. Quant GANs: deep generation of financial time series. \emph{Quantitative Finance} 20, 9, 1419--1440.
+
+\bibitem{woerner2019} S.~Woerner and D.~J.~Egger. 2019. Quantum risk analysis. \emph{npj Quantum Information} 5, 15.
+
+\bibitem{zoufal2019} C.~Zoufal, A.~Lucchi and S.~Woerner. 2019. Quantum generative adversarial networks for learning and loading random distributions. \emph{npj Quantum Information} 5, 103.
+
+\end{thebibliography}
+
+%=====================================================================
+\appendix
+%=====================================================================
+\section{Data and Volatility Filter}\label{app:data}
+
+\begin{table}[h]
+\caption{Data splits. The first 60 return days are dropped so the 60-day features exist.}
+\label{tab:splits}
+\small
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{lllr}
+\toprule
+Split & Period & Used for & Days \\
+\midrule
+\tabinput{\gendir/tab_splits.tex}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+After the warm-up and the removal of rows with a missing ticker, \NumModelDays{} days are modelled. The GARCH(1,1) parameters are estimated by Gaussian quasi-maximum likelihood with variance targeting on the training split, and the fitted persistence lies between \NumGarchPersLo{} and \NumGarchPersHi. HYG's excess kurtosis falls from \NumKurtRawHyg{} to \NumKurtFiltHyg{} after filtering and EEM's from \NumKurtRawEem{} to \NumKurtFiltEem{} (Figure~\ref{fig:garch}). The blocked validation scheme refits filter and scalers on its own training days; the baselines are computed once on the full chronological history, so they are identical under both schemes.
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=0.9\textwidth]{fig_data_splits.pdf}
+\caption{(a) Growth of 100 in each ETF (log scale) with training, validation and test periods shaded. (b) Daily log return of the equal-weight portfolio.}
+\label{fig:data}
+\end{figure*}
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=0.9\textwidth]{fig_garch_filter.pdf}
+\caption{GARCH(1,1) filtering of SPY: (a) raw returns with a $\pm2.33\sigma_t$ band, (b) standardised innovations, (c) distribution before and after filtering with its excess kurtosis.}
+\label{fig:garch}
+\end{figure*}
+
+\section{Generator Circuit and Simulation}\label{app:circuit}
+The circuit uses only $R_Y$ and CZ gates, so amplitudes are real (Figure~\ref{fig:circuit}). We apply each rotation by reshaping the $(B,2^n)$ state to $(B,2^w,2,2^{n-w-1})$ and mixing the two middle slices; the CZ chain is an elementwise product with a fixed sign vector; the first layer on $|0\dots0\rangle$ is a product state written in closed form; expectations are one matrix product with a precomputed eigenvalue table. Gradients come from automatic differentiation, equal to the parameter-shift rule \cite{schuld2019} on hardware. The simulator can add a depolarising channel, which shrinks every Pauli expectation by $(1-p)^L$, and shot noise of variance $(1-\langle O\rangle^2)/S$.
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_circuit.pdf}
+\caption{Six-qubit, four-layer generator circuit. Each layer re-uploads latent and regime into $R_Y$ rotations and ends with a CZ chain; eleven Pauli expectations feed the classical head.}
+\label{fig:circuit}
+\end{figure*}
+
+\section{Training Details}\label{app:train}
+Learning rates are $5\times10^{-3}$ (generator) and $5\times10^{-4}$ (critic), Adam with $\beta=(0.5,0.999)$, batch 256, gradient norms clipped at 10. Figure~\ref{fig:nash} and Algorithms~\ref{alg:train}--\ref{alg:psro} give the two levels.
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_gan_dynamics.pdf}
+\caption{Gradient dynamics on $\min_\theta\max_\phi\theta\phi$ (step 0.25, 40 steps from the square): (a) simultaneous GDA spirals away, (b) extragradient spirals in, (c) extragradient with consensus ($\gamma=0.5$) contracts directly. Layout after \cite{mescheder2017,gidel2019}, computed for this paper.}
+\label{fig:dynamics}
+\end{figure*}
+
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_nash_training.pdf}
+\caption{Level 1 (left) and Level 2 (right) of the training procedure.}
+\label{fig:nash}
+\end{figure*}
+
+\begin{algorithm}[h]
+\caption{Level 1 with validation checkpointing}\label{alg:train}
+\begin{algorithmic}[1]
+\Require steps $T=3000$, interval $E=250$
+\For{$t=1,\dots,T$}
+  \State sample $(x,c)$ from train, $z\sim p_z$; save weights and Adam states
+  \State step with $\tilde\xi(w)$ to $w_{1/2}$; compute $\tilde\xi(w_{1/2})$
+  \State restore weights and Adam states; step with $\tilde\xi(w_{1/2})$
+  \If{$t \bmod E = 0$} score validation FZ0; estimate gap; keep best \EndIf
+\EndFor
+\end{algorithmic}
+\end{algorithm}
+
+\begin{algorithm}[h]
+\caption{Level 2: PSRO with exact LP equilibrium}\label{alg:psro}
+\begin{algorithmic}[1]
+\Require checkpoints, validation batch, rounds $K=4$
+\State add gated checkpoints and critics; build $M$; solve LP for $(\sigma,\tau)$
+\For{$k=1,\dots,K$}
+  \State train $BR_G(\tau)$ and $BR_D(\sigma)$ for 600 steps; record NashConv
+  \State add $BR_G$ if it passes the gate; add $BR_D$; update $M$; solve LP
+\EndFor
+\State \Return mixture with weights $\sigma$
+\end{algorithmic}
+\end{algorithm}
+
+In the main quantum run the duality gap fell from \NumMainQGapFirst{} to \NumMainQGapLast{} while validation FZ0 peaked at step \NumMainQStep{} and later spiked (Figure~\ref{fig:training}). The meta-game value settled near $-2\log2$ in both main runs, and the sanity gate rejected the diverged best responses (Table~\ref{tab:psro}, Figure~\ref{fig:psro}).
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=0.9\textwidth]{fig_training_quantum.pdf}
+\caption{Main quantum run: (a) validation FZ0 with the selected checkpoint, (b) duality gap, (c) $\|\xi\|^2$, (d) NashConv per PSRO round (orange: rejected best response).}
+\label{fig:training}
+\end{figure*}
+
+\begin{table}[h]
+\caption{PSRO rounds of the main runs; bracket: output scale of a rejected best response.}
+\label{tab:psro}
+\scriptsize
+\begin{adjustbox}{max width=\columnwidth}
+\begin{tabular}{ccccc|cccc}
+\toprule
+& \multicolumn{4}{c|}{Quantum} & \multicolumn{4}{c}{Classical}\\
+Rd & NashConv & BR$_G$ & Value & Supp. & NashConv & BR$_G$ & Value & Supp. \\
+\midrule
+\tabinput{\gendir/tab_psro.tex}
+\bottomrule
+\end{tabular}
+\end{adjustbox}
+\end{table}
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_psro.pdf}
+\caption{PSRO meta-game of the main runs, quantum (a) and classical (b). Each cell is the final validation payoff $V(G_i,D_j)$ minus the ideal value $-2\log 2$, on one colour scale shared by both panels; starred cells lie beyond $\pm0.6$. Rows and columns below and to the right of the dashed lines are best responses added by PSRO, the rest are the six initial checkpoints. Bars: equilibrium weights of the generators ($\sigma_i$, right) and the critics ($\tau_j$, top).}
+\label{fig:psro}
+\end{figure*}
+
+\section{Evaluation Details}\label{app:eval}
+The $Z_2$ statistic is $\sum_t L_t\mathbb{1}\{L_t>\VaR_t\}/(Ta\,\ES_t)-1$. Its one-sided $p$-value uses 2,000 Monte Carlo draws under a null in which each day's loss exceeds $\VaR_{97.5,t}$ with probability $a$ and the overshoot is exponential with mean $\ES_{97.5,t}-\VaR_{97.5,t}$, which reproduces the forecast VaR and ES exactly. Historical simulation uses the last 250 losses; the normal model fits mean and variance on the same window; EWMA uses $\lambda=0.94$; FHS divides the last 250 losses by their EWMA volatility and rescales by today's. Forecasts with $\VaR>\ES$ or non-positive values are repaired with a one-basis-point floor and counted.
+
+\begin{table}[h]
+\caption{Evaluation criteria.}
+\label{tab:metrics}
+\scriptsize
+\begin{tabular}{L{2.3cm}L{3.0cm}L{1.9cm}}
+\toprule
+Property & Metric (level) & Good value \\
+\midrule
+Exception count & rate, Kupiec $p$ ($\VaR_{99}$) & $\approx1\%$, $p>0.05$ \\
+Independence & Christoffersen CC $p$ & $p>0.05$ \\
+Regulatory zone & max exc.\ in 250 days, red share & $\le 4$, 0\% \\
+ES calibration & $Z_2$, Monte Carlo $p$ & $\approx0$, $p>0.05$ \\
+Joint quality & FZ0 ($\VaR_{97.5},\ES_{97.5}$) & lower \\
+Versus FHS & Diebold--Mariano on FZ0 & $p<0.05$ \\
+Desk level & worst-asset exception rate & $\approx1\%$ \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\section{Additional Results}\label{app:extra}
+
+\begin{table*}[h]
+\caption{PSRO mixtures under the two payoffs. VaR$_{99}$: mean forecast; Support: generators with positive weight.}
+\label{tab:payoff}
+\scriptsize
+\begin{tabular}{lllcccccc}
+\toprule
+Generator & Payoff & Variant & Seeds & Exc.\ (\%) & Kupiec & VaR$_{99}$ (\%) & FZ0 & Support \\
+\midrule
+\tabinput{\gendir/tab_psro_payoff.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=0.9\textwidth]{fig_var_backtest.pdf}
+\caption{99\% VaR on the test period (a) and during the COVID crash (b); dots mark exceptions.}
+\label{fig:backtest}
+\end{figure*}
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_stylized_facts.pdf}
+\caption{Real against generated test-period scenarios: (a) density and (b) QQ plot of portfolio returns, (c--e) correlation matrices, (f) autocorrelation of absolute returns. Panel choice after \cite{takahashi2019,wiese2020}.}
+\label{fig:stylized}
+\end{figure*}
+
+
+\begin{table*}[h]
+\caption{Optimizer comparison, continued: independence, worst asset, final duality gap, Wasserstein-1 of the portfolio loss ($\times10^3$) and correlation error.}
+\label{tab:optb}
+\scriptsize
+\begin{tabular}{llccccc}
+\toprule
+Generator & Optimizer & CC $p$ & Worst asset (\%) & Duality gap & W1 & Corr.\ err. \\
+\midrule
+\tabinput{\gendir/tab_optimizers_b.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{table*}[h]
+\caption{Single quantum generator (six qubits), four runs (seed 0 twice with different thread counts, seeds 1 and 2), with the classical run and FHS.}
+\label{tab:variability}
+\small
+\begin{tabular}{lccccc}
+\toprule
+Model & Exc.\ (\%) & Kupiec $p$ & Max/250 & FZ0 & Worst asset (\%) \\
+\midrule
+\tabinput{\gendir/tab_variability.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+
+
+
+{\sloppy The validation champion under the single scheme was \NumChampSingle{} and under the blocked scheme \NumChampBlockedrolling.\par}
+
+
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_ablations.pdf}
+\caption{Ablations, one dot per finished seed: (a) exceptions, (b) FZ0 clipped at $-1.5$.}
+\label{fig:ablations}
+\end{figure*}
+
+\section{Forecasts After the Cut-off}\label{app:live}
+No design decision used data after 31 October 2025. Of \NumLiveAllDays{} scored days (\NumLiveAllFirst{} to \NumLiveAllLast), \NumLiveBackfillDays{} were backfilled by replaying each day with prices up to the previous close and \NumLiveLiveDays{} were issued live. \NumLiveAllBand\% of returns fell inside the predicted 90\% range and only \NumLiveAllBreachNinetyFive{} losses exceeded the 95\% VaR (Kupiec $p=\NumLiveAllKupNinetyFive$), so the model was too cautious in the body. At 99\% there was \NumLiveAllBreachNinetyNine{} breach, and Kupiec cannot reject correct coverage ($p=\NumLiveAllKupNinetyNine$).
+
+\begin{table*}[h]
+\caption{Track record after the cut-off (Kupiec $p$ in brackets).}
+\label{tab:live}
+\small
+\begin{tabular}{lcccccc}
+\toprule
+Forecasts & Days & Target dates & Inside 90\% range & Loss $>\VaR_{95}$ & Loss $>\VaR_{99}$ & Direction \\
+\midrule
+\tabinput{\gendir/tab_live.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=0.9\textwidth]{fig_live_track.pdf}
+\caption{Daily forecasts after the cut-off: predicted 90\% range, $-\VaR_{99}$ and realised returns; green circles mark live forecasts.}
+\label{fig:live}
+\end{figure*}
+
+\section{Synthetic Sanity Checks}\label{app:toy}
+On a ring of eight Gaussians (32-parameter quantum generator) and $8\times8$ zeros (120-parameter quantum patch generator), with \NumToySeedsQNE{} seeds per optimizer, the seed-to-seed standard deviation of MMD under alternating GDA was \NumToySdRatioRing{} and \NumToySdRatioDigits{} times that under QNE, but a Brown--Forsythe test gives $p=\NumToyBFpRing$ and $p=\NumToyBFpDigits$, so the difference is not significant with three seeds. QNE covered fewer ring modes (\NumToyRingModesQNE{} against \NumToyRingModesAltGDA) and collapsed the classical ring generator (\NumToyClassicalModesQNE{} modes).
+
+\begin{table*}[h]
+\caption{Synthetic problems, quantum generator; mean $\pm$ s.d.\ over seeds, 95\% bootstrap CI of the mean MMD.}
+\label{tab:toy}
+\scriptsize
+\setlength{\tabcolsep}{2.5pt}
+\begin{tabular}{lcccccccccc}
+\toprule
+& \multicolumn{5}{c}{Ring of 8 Gaussians} & \multicolumn{5}{c}{Digits ($8\times8$)}\\
+\cmidrule(lr){2-6}\cmidrule(lr){7-11}
+Optimiser & Seeds & Modes & MMD & MMD CI & Gap & Seeds & MMD & MMD CI & Gap & s/step \\
+\midrule
+\tabinput{\gendir/tab_toy.tex}
+\bottomrule
+\end{tabular}
+\end{table*}
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_ring_curves.pdf}
+\caption{Ring task: (a) MMD, (b) duality gap, (c) $\|\xi\|^2$; mean over seeds with min--max shading.}
+\label{fig:ring}
+\end{figure*}
+
+\begin{figure*}[h]
+\centering
+\includegraphics[width=0.85\textwidth]{fig_toy_samples.pdf}
+\caption{Samples after training (seed 0): ring (a--c) and digits (d, e).}
+\label{fig:toysamples}
+\end{figure*}
+
+\section{Implementation and Reproducibility}\label{app:impl}
+Everything is written in PyTorch, including the simulator. One validated YAML configuration selects the optimizer, generator, latent dimension, meta-game payoff, validation scheme and evaluation levels; each run records its configuration hash, the price file's SHA-256 checksum, package versions, thread count and parameter count. A deterministic mode gives bit-identical weights for a fixed seed and thread count. A summary command writes every table fragment and number macro in this paper from the stored runs, with a manifest of source files, and a consistency script checks hand-written numbers against them. A full six-qubit run took about 16 minutes on an 8-core laptop CPU and a classical run under 3 minutes. Four ablation runs stopped before finishing on the training machine, which is why some ablations have two or three seeds.
+
+\end{document}

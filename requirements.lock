@@ -1,0 +1,22 @@
+# Pinned versions of the environment that produced the v4 results (Python 3.13.9, Windows 11, CPU).
+# Install with:  pip install -r requirements.lock && pip install -e . --no-deps
+# (CI and Docker use Python 3.11 with the CPU wheel of the same torch version.)
+torch==2.15.0
+numpy==2.5.1
+scipy==1.16.3
+pandas==2.3.3
+scikit-learn==1.7.2
+matplotlib==3.11.2
+PyYAML==6.0.3
+pydantic==2.13.4
+pydantic_core==2.46.4
+yfinance==1.8.0
+tabulate==0.10.0
+psutil==7.0.0
+fastapi==0.141.1
+uvicorn==0.52.1
+httpx==0.28.1
+streamlit==1.51.0
+plotly==6.3.0
+pytest==9.1.1
+ruff==0.12.0

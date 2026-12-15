@@ -1,0 +1,14 @@
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+mlruns/
+results_pilot/
+results_*_log.txt
+results_*_err.txt
+results/finance_v2/
+results/grid.log
+*.pt
+data/
+*.egg-info/
+~$*

@@ -1,0 +1,652 @@
+<title>QNE-GAN Presentation Guide</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=IBM+Plex+Sans:ital,wght@0,400;0,500;0,600;1,400&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: sticky slide index on the left (desktop), one reading column; each "slide" is a section with a speaker-notes box. */
+:root{
+  --bg:#f6f8f9; --surface:#ffffff; --fg:#17212b; --muted:#56636f; --line:#d9e1e6;
+  --accent:#0d6e6e; --accent-soft:#e1f0ef; --qbit:#5b4bb7; --qbit-soft:#ecebf8;
+  --good:#1d7a3e; --good-soft:#e3f3e8; --warn:#9a6200; --warn-soft:#fbf0dc; --bad:#b3261e; --bad-soft:#fbe6e4;
+  --code-bg:#eef2f4;
+  --f-display:"Space Grotesk",system-ui,sans-serif;
+  --f-body:"IBM Plex Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --f-mono:"IBM Plex Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0f1519; --surface:#162027; --fg:#e4eaee; --muted:#9aa8b3; --line:#2a3741;
+  --accent:#4fc2bd; --accent-soft:#16312f; --qbit:#a99cf2; --qbit-soft:#25223f;
+  --good:#6fd08f; --good-soft:#163222; --warn:#e6b45a; --warn-soft:#352a14; --bad:#f08a80; --bad-soft:#3a1c1a;
+  --code-bg:#1c2830; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0f1519; --surface:#162027; --fg:#e4eaee; --muted:#9aa8b3; --line:#2a3741;
+  --accent:#4fc2bd; --accent-soft:#16312f; --qbit:#a99cf2; --qbit-soft:#25223f;
+  --good:#6fd08f; --good-soft:#163222; --warn:#e6b45a; --warn-soft:#352a14; --bad:#f08a80; --bad-soft:#3a1c1a;
+  --code-bg:#1c2830; color-scheme:dark}
+
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--fg);font:16px/1.65 var(--f-body);
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1180px;margin:0 auto;display:grid;grid-template-columns:240px minmax(0,1fr);gap:48px;padding-block:40px 80px}
+nav.toc{position:sticky;top:calc(env(safe-area-inset-top,0px) + 24px);align-self:start;max-height:calc(100vh - 48px);overflow:auto;font-size:13.5px}
+nav.toc .lbl{font:600 11px/1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-bottom:12px}
+nav.toc ol{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:2px;counter-reset:s}
+nav.toc a{display:flex;gap:10px;color:var(--muted);text-decoration:none;padding:4px 8px;border-radius:6px;line-height:1.35}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--accent-soft);color:var(--fg);outline:none}
+nav.toc a span{font-family:var(--f-mono);font-size:11.5px;color:var(--accent);min-width:20px;padding-top:1px}
+main{min-width:0}
+h1,h2,h3,h4{font-family:var(--f-display);text-wrap:balance;line-height:1.2;margin:0}
+h1{font-size:clamp(30px,4.4vw,44px);font-weight:700;letter-spacing:-.01em}
+h2{font-size:clamp(23px,2.8vw,29px);font-weight:600}
+h3{font-size:19px;font-weight:600;margin-top:28px}
+h4{font-size:16px;font-weight:600;margin-top:18px}
+p{margin:12px 0;max-width:72ch}
+ul,ol{max-width:70ch;padding-left:22px}
+li{margin:5px 0}
+a{color:var(--accent)}
+code,.mono{font-family:var(--f-mono);font-size:.88em}
+code{background:var(--code-bg);padding:1px 5px;border-radius:4px}
+pre.cmd{background:var(--code-bg);padding:14px 16px;border-radius:8px;overflow-x:auto;font:13.5px/1.6 var(--f-mono);margin:12px 0}
+strong{font-weight:600}
+.hero{padding-bottom:28px;border-bottom:1px solid var(--line);margin-bottom:8px}
+.eyebrow{font:600 12px/1 var(--f-display);letter-spacing:.14em;text-transform:uppercase;color:var(--accent);margin-bottom:14px}
+.hero .sub{font-size:18px;color:var(--muted);max-width:66ch;margin-top:14px}
+.meta{display:flex;flex-wrap:wrap;gap:8px;margin-top:18px}
+.chip{font:500 12.5px/1 var(--f-mono);padding:6px 10px;border-radius:999px;background:var(--surface);border:1px solid var(--line);color:var(--muted)}
+section.slide{padding-top:52px;scroll-margin-top:16px}
+.slide-head{display:flex;align-items:baseline;gap:14px;margin-bottom:6px}
+.slide-no{font:500 13px/1 var(--f-mono);color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:5px 7px;flex:none;position:relative;top:-3px}
+.time{font:500 12px/1 var(--f-mono);color:var(--muted);margin-left:auto;flex:none}
+.say{background:var(--accent-soft);border-radius:10px;padding:14px 18px;margin:18px 0;max-width:72ch}
+.say .k{font:600 11px/1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:8px}
+.say p{margin:0}
+.why{border-left:3px solid var(--qbit);padding:4px 0 4px 16px;margin:16px 0;max-width:72ch}
+.why .k{font:600 11px/1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--qbit);display:block;margin-bottom:6px}
+.why p{margin:0}
+.note{border-radius:10px;padding:14px 18px;margin:18px 0;max-width:72ch}
+.note.warn{background:var(--warn-soft)} .note.bad{background:var(--bad-soft)} .note.good{background:var(--good-soft)}
+.note .k{font:600 11px/1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;display:block;margin-bottom:6px}
+.note.warn .k{color:var(--warn)} .note.bad .k{color:var(--bad)} .note.good .k{color:var(--good)}
+.note p{margin:6px 0 0} .note p:first-of-type{margin-top:0}
+.tbl{overflow-x:auto;margin:14px 0;border:1px solid var(--line);border-radius:10px;background:var(--surface)}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:9px 12px;text-align:left;border-bottom:1px solid var(--line);vertical-align:top}
+th{font:600 12px/1.3 var(--f-display);letter-spacing:.04em;color:var(--muted);background:var(--bg)}
+tr:last-child td{border-bottom:0}
+td.n,th.n{text-align:right;font-family:var(--f-mono);font-variant-numeric:tabular-nums;white-space:nowrap}
+tr.hl td{background:var(--accent-soft)}
+.pass{color:var(--good);font-weight:600} .fail{color:var(--bad);font-weight:600} .meh{color:var(--warn);font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px;margin:16px 0}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px 18px;min-width:0}
+.card h4{margin:0 0 6px}
+.card p{margin:4px 0;font-size:14.5px}
+.formula{font-family:var(--f-mono);font-size:14px;background:var(--code-bg);border-radius:8px;padding:10px 14px;margin:12px 0;overflow-x:auto;white-space:nowrap}
+.diagram{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:16px;margin:16px 0;overflow-x:auto}
+.diagram svg{display:block;max-width:100%;height:auto;margin:0 auto}
+.svg-txt{fill:var(--fg);font:13px var(--f-body)} .svg-muted{fill:var(--muted);font:12px var(--f-body)}
+.qa{display:flex;flex-direction:column;gap:12px;margin:16px 0}
+.q{background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px 18px}
+.q .qq{font-weight:600;display:flex;gap:10px}
+.q .qq::before{content:"Q";font:600 12px/1.9 var(--f-mono);color:var(--qbit);flex:none}
+.q .aa{display:flex;gap:10px;margin-top:8px;color:var(--fg)}
+.q .aa::before{content:"A";font:600 12px/1.9 var(--f-mono);color:var(--accent);flex:none}
+.q .aa div{min-width:0} .q .aa p{margin:0 0 6px}
+.qgroup{font:600 12px/1 var(--f-display);letter-spacing:.12em;text-transform:uppercase;color:var(--muted);margin-top:28px}
+dl.gloss{display:grid;grid-template-columns:minmax(120px,200px) minmax(0,1fr);gap:8px 20px;margin:16px 0;max-width:80ch}
+dl.gloss dt{font-weight:600;font-family:var(--f-display)} dl.gloss dd{margin:0;color:var(--fg)}
+.checklist li{list-style:none;position:relative;padding-left:4px}
+.checklist li::before{content:"";position:absolute;left:-20px;top:7px;width:12px;height:12px;border:1.5px solid var(--accent);border-radius:3px}
+footer{margin-top:64px;padding-top:20px;border-top:1px solid var(--line);color:var(--muted);font-size:13.5px}
+@media (max-width:900px){
+  .wrap{grid-template-columns:minmax(0,1fr);gap:0;padding-block:24px 60px}
+  nav.toc{position:static;max-height:none;margin-bottom:12px;padding-bottom:16px;border-bottom:1px solid var(--line)}
+  nav.toc ol{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr))}
+  dl.gloss{grid-template-columns:minmax(0,1fr);gap:2px 0} dl.gloss dd{margin-bottom:10px}
+  .time{display:none}
+}
+@media (prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style>
+
+<div class="wrap">
+<nav class="toc" aria-label="Slides">
+  <div class="lbl">Talk order</div>
+  <ol>
+    <li><a href="#s1"><span>01</span>The pitch</a></li>
+    <li><a href="#s2"><span>02</span>The problem</a></li>
+    <li><a href="#s3"><span>03</span>Core ideas</a></li>
+    <li><a href="#s4"><span>04</span>Architecture</a></li>
+    <li><a href="#s5"><span>05</span>Data and splits</a></li>
+    <li><a href="#s6"><span>06</span>Volatility filter</a></li>
+    <li><a href="#s7"><span>07</span>Quantum generator</a></li>
+    <li><a href="#s8"><span>08</span>Nash training</a></li>
+    <li><a href="#s9"><span>09</span>PSRO meta-game</a></li>
+    <li><a href="#s10"><span>10</span>Risk engine</a></li>
+    <li><a href="#s11"><span>11</span>Model selection</a></li>
+    <li><a href="#s12"><span>12</span>Engineering</a></li>
+    <li><a href="#s13"><span>13</span>Results</a></li>
+    <li><a href="#s14"><span>14</span>Limitations</a></li>
+    <li><a href="#s15"><span>15</span>Live demo</a></li>
+    <li><a href="#qa"><span>Q&amp;A</span>Professor questions</a></li>
+    <li><a href="#gloss"><span>Ref</span>Glossary</a></li>
+    <li><a href="#prep"><span>Prep</span>Before you present</a></li>
+  </ol>
+</nav>
+
+<main>
+<header class="hero">
+  <div class="eyebrow">Presentation guide</div>
+  <h1>QNE-GAN: Quantum Nash-Equilibrium GAN for Market Risk</h1>
+  <p class="sub">A hybrid quantum-classical generative model that imagines tomorrow's possible market moves for an 8-ETF portfolio, trained as a two-player game pushed toward a Nash equilibrium, and judged with the same backtests a bank regulator uses.</p>
+  <div class="meta">
+    <span class="chip">8 ETFs · 2008–2025</span>
+    <span class="chip">8 qubits × 4 layers</span>
+    <span class="chip">VaR 95/99 · ES 97.5</span>
+    <span class="chip">Test: 2020–Oct 2025, 1,467 days</span>
+    <span class="chip">39 tests</span>
+  </div>
+  <p>Each section below is one slide in the order you should present it. Every slide has three parts: the explanation in plain language, a <strong>"Say this"</strong> box with the words to use in front of your professor, and a <strong>"Why it matters"</strong> note. The question bank and the pre-talk checklist are at the end.</p>
+</header>
+
+<!-- 01 -->
+<section class="slide" id="s1">
+  <div class="slide-head"><span class="slide-no">01</span><h2>The pitch in 30 seconds</h2><span class="time">~1 min</span></div>
+  <p>Banks must estimate how much money they could lose tomorrow. This project builds a model that <strong>generates thousands of realistic "what could happen tomorrow" scenarios</strong> for a portfolio of 8 exchange-traded funds, and turns them into the two risk numbers regulators ask for: <strong>Value-at-Risk (VaR)</strong> and <strong>Expected Shortfall (ES)</strong>.</p>
+  <p>The scenario generator is a <strong>GAN</strong> (Generative Adversarial Network) whose source of randomness is a <strong>simulated quantum circuit</strong>. Because GAN training is a game between two networks and is famously unstable, the project trains it with <strong>Nash-equilibrium-seeking methods</strong> at two levels. Finally, it is evaluated honestly against four standard industry models using regulatory backtests on 2020–2025, a period that includes the COVID crash and the 2022 interest-rate shock.</p>
+  <div class="say"><span class="k">Say this</span><p>"My project asks one question: can a hybrid quantum generative model, trained with game-theoretic methods, produce risk forecasts that pass the same backtests a bank's regulator would apply? I built the full pipeline from data to a REST API, and I compare it fairly against the models banks actually use."</p></div>
+  <h3>Four contributions to claim</h3>
+  <div class="grid2">
+    <div class="card"><h4>C1 · Conditional quantum generator</h4><p>A quantum circuit acts as a learned source of randomness, and today's market regime is fed into it, so stressed markets produce wider scenarios.</p></div>
+    <div class="card"><h4>C2 · Two-level Nash training</h4><p>Inside the training loop: extragradient plus consensus optimisation. Around it: a population game (PSRO) solved exactly with linear programming.</p></div>
+    <div class="card"><h4>C3 · Regulatory evaluation</h4><p>Kupiec, Christoffersen, Basel traffic light, Acerbi–Szekely ES test, FZ0 scoring and Diebold–Mariano significance tests against four baselines.</p></div>
+    <div class="card"><h4>C4 · Production engineering</h4><p>Validated config, CLI, run registry, champion selection, HTML report, REST API with keys, 6-page dashboard, Docker, CI, 39 tests.</p></div>
+  </div>
+</section>
+
+<!-- 02 -->
+<section class="slide" id="s2">
+  <div class="slide-head"><span class="slide-no">02</span><h2>The real-world problem</h2><span class="time">~1.5 min</span></div>
+  <h3>VaR and ES in plain words</h3>
+  <div class="grid2">
+    <div class="card"><h4>Value-at-Risk (VaR 99%)</h4><p>"On 99 days out of 100, we will not lose more than this amount." It is the 99th percentile of tomorrow's loss distribution.</p><p class="mono" style="color:var(--muted)">Example: VaR99 = 2.2% ⇒ only 1 day in 100 should lose more than 2.2%.</p></div>
+    <div class="card"><h4>Expected Shortfall (ES 97.5%)</h4><p>"On the worst 2.5% of days, how much do we lose on average?" It looks inside the tail, which VaR ignores. Basel's FRTB rules (2019) made ES 97.5% the official capital measure.</p></div>
+  </div>
+  <p>An <strong>exception</strong> (or breach) is a day when the real loss is bigger than the VaR forecast. A good 99% VaR has exceptions on about 1% of days, spread out randomly. Too many exceptions push a bank into the Basel "yellow" or "red" zone, which raises its capital requirement. Too few means the bank holds more capital than it needs, which is also costly.</p>
+  <h3>Why the standard models struggle</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Industry method</th><th>How it works</th><th>Weakness</th></tr></thead>
+    <tbody>
+      <tr><td>Historical simulation (250 days)</td><td>Tomorrow's losses look like the last 250 days.</td><td>Slow. In March 2020 it was still using calm 2019 data and was breached day after day.</td></tr>
+      <tr><td>Parametric Normal</td><td>Fit a bell curve to the last 250 days.</td><td>Real returns have fat tails, so it under-estimates crashes.</td></tr>
+      <tr><td>EWMA RiskMetrics (J.P. Morgan, 1996)</td><td>Normal distribution with a fast-reacting volatility (λ = 0.94).</td><td>Reacts faster, but tails are still too thin.</td></tr>
+      <tr><td>Filtered Historical Simulation (FHS)</td><td>Rescale past standardised shocks by today's volatility.</td><td>The strongest baseline, but it can only reshuffle past shapes. It cannot imagine new joint moves.</td></tr>
+    </tbody>
+  </table></div>
+  <div class="why"><span class="k">Why a generative model</span><p>A generator learns the whole <em>joint</em> distribution of the 8 assets, conditioned on today's regime. One trained model then serves any portfolio weights and any regime, including hypothetical stress regimes you type in.</p></div>
+  <h3>The research gap</h3>
+  <ol>
+    <li>Quantum GANs for finance (Zoufal et al., 2019) learn simple, unconditional distributions, use plain gradient descent, and are never tested with regulatory backtests.</li>
+    <li>GAN-for-finance papers (Takahashi 2019; Wiese 2020, "Quant GANs") report stylised facts, not Basel-style VaR/ES backtests against industry baselines.</li>
+    <li>No quantum GAN work measures how close training got to a Nash equilibrium.</li>
+  </ol>
+</section>
+
+<!-- 03 -->
+<section class="slide" id="s3">
+  <div class="slide-head"><span class="slide-no">03</span><h2>Core ideas you must be able to explain</h2><span class="time">~2 min</span></div>
+
+  <h3>1 · What a GAN is</h3>
+  <p>Two neural networks play against each other. The <strong>generator (G)</strong> creates fake samples, here fake "tomorrow's returns". The <strong>discriminator (D)</strong>, also called the critic, tries to tell real historical days from fake ones. G improves by fooling D; D improves by catching G. When neither can improve, G's samples look like real data.</p>
+  <p>This project uses a <strong>conditional</strong> GAN: both networks also receive the market-regime vector <code>c</code> (recent volatility, returns, correlation, drawdown). So G learns "what tomorrow looks like <em>given</em> today's regime".</p>
+  <div class="formula">loss_D = BCE(D(real, c), 1) + BCE(D(G(z,c), c), 0)&nbsp;&nbsp;&nbsp;&nbsp;loss_G = BCE(D(G(z,c), c), 1)&nbsp;&nbsp;&nbsp;(non-saturating loss)</div>
+
+  <h3>2 · What a Nash equilibrium is, and why GAN training needs it</h3>
+  <p>A <strong>Nash equilibrium</strong> is a pair of strategies where neither player can do better by changing only their own strategy. For a GAN, it is the point where G produces the true distribution and D can only guess 50/50.</p>
+  <p>The problem: ordinary gradient descent was designed to <em>minimise one function</em>. In a game, each player follows its own gradient, and the combined "game vector field" <code>ξ = (∇<sub>θ</sub>L<sub>G</sub>, ∇<sub>φ</sub>L<sub>D</sub>)</code> has a <strong>rotational</strong> part. Plain gradient descent then circles around the equilibrium or spirals away from it. That is why GANs oscillate, collapse to a few modes, or diverge.</p>
+  <div class="diagram">
+    <svg viewBox="0 0 640 230" role="img" aria-label="Left: plain gradient descent spirals outward around the equilibrium. Right: extragradient with consensus spirals inward to it.">
+      <g transform="translate(160,110)">
+        <path d="M 6 0 A 6 6 0 0 1 -12 0 A 18 18 0 0 1 24 0 A 30 30 0 0 1 -36 0 A 42 42 0 0 1 48 0 A 54 54 0 0 1 -60 0 A 66 66 0 0 1 72 0 A 78 78 0 0 1 -84 0" fill="none" stroke="var(--bad)" stroke-width="2"/>
+        <circle r="5" fill="var(--fg)"/>
+        <text class="svg-txt" x="0" y="112" text-anchor="middle">Plain gradient descent: rotates and drifts away</text>
+      </g>
+      <g transform="translate(480,110)">
+        <path d="M -84 0 A 78 78 0 0 1 72 0 A 66 66 0 0 1 -60 0 A 54 54 0 0 1 48 0 A 42 42 0 0 1 -36 0 A 30 30 0 0 1 24 0 A 18 18 0 0 1 -12 0 A 6 6 0 0 1 0 0" fill="none" stroke="var(--good)" stroke-width="2"/>
+        <circle r="5" fill="var(--fg)"/>
+        <text class="svg-txt" x="0" y="112" text-anchor="middle">Extragradient + consensus: spirals in</text>
+      </g>
+      <text class="svg-muted" x="320" y="18" text-anchor="middle">● = Nash equilibrium</text>
+    </svg>
+  </div>
+
+  <h3>3 · Quantum computing basics (only what you need)</h3>
+  <div class="grid2">
+    <div class="card"><h4>Qubit</h4><p>A unit of quantum information. Unlike a bit (0 or 1) it holds a superposition: amplitudes for both 0 and 1. With 8 qubits the state is a list of 2⁸ = 256 amplitudes.</p></div>
+    <div class="card"><h4>RY rotation gate</h4><p>Rotates one qubit by an angle. Angles are the circuit's "knobs": some are trainable weights θ, some are random noise z, some come from the market regime c.</p></div>
+    <div class="card"><h4>CZ entangling gate</h4><p>Links neighbouring qubits so they are correlated. A chain of CZ gates lets the 8 latent dimensions interact, which is how the circuit can produce correlated asset moves.</p></div>
+    <div class="card"><h4>Measurement and the Born rule</h4><p>Probability of an outcome = amplitude². The model reads expectation values ⟨Z<sub>i</sub>⟩ and ⟨Z<sub>i</sub>Z<sub>i+1</sub>⟩: averages that lie in [−1, 1]. These become the features passed to the classical decoder.</p></div>
+  </div>
+  <div class="why"><span class="k">Why quantum here</span><p>Quantum finance algorithms (Woerner &amp; Egger 2019, quantum amplitude estimation for risk) first need a probability distribution <em>loaded into a quantum state</em>. A trained quantum generator is exactly that. This project builds and tests that piece. It does not claim the circuit is faster or better than a classical network; it measures that with a fair classical ablation.</p></div>
+
+  <h3>4 · Volatility clustering</h3>
+  <p>Big moves follow big moves. Calm periods stay calm. This is the most reliable fact in finance and is why the project first removes each asset's current volatility (GARCH filter, slide 06) and lets the GAN learn only the <em>shape</em> of the shocks.</p>
+</section>
+
+<!-- 04 -->
+<section class="slide" id="s4">
+  <div class="slide-head"><span class="slide-no">04</span><h2>Architecture: the full pipeline</h2><span class="time">~1.5 min</span></div>
+  <p>One command, <code>qnegan train</code>, runs these five stages (<code>qnegan/pipeline.py</code>):</p>
+  <div class="diagram">
+<pre class="mermaid">
+flowchart TD
+  A[Yahoo Finance prices<br/>8 ETFs, 2008-2025] --> B[Log returns]
+  B --> C[GARCH 1,1 per asset<br/>fitted on train only]
+  B --> D[Regime conditions c_t<br/>5 features, info up to t-1]
+  C --> E[Standardised shocks eps = r / sigma]
+  D --> G
+  Z[Random angles z] --> G[Quantum circuit<br/>8 qubits x 4 layers]
+  G --> H[15 quantum features + c]
+  H --> I[Classical MLP head<br/>8 shocks]
+  I --> J[x sigma_t = 8 joint returns]
+  J --> K[Conditional discriminator D r,c]
+  E --> K
+  K --> L[Level 1: extragradient + consensus<br/>best checkpoint by validation FZ0]
+  L --> M[Level 2: PSRO population game<br/>LP gives Nash mixture]
+  M --> N[2,000 scenarios per day<br/>portfolio loss to VaR95, VaR99, ES97.5]
+  N --> O[Backtests vs HS, Normal, EWMA, FHS]
+  O --> P[Registry and champion<br/>report, API, dashboard]
+</pre>
+  </div>
+  <div class="tbl"><table>
+    <thead><tr><th>Stage</th><th>What happens</th><th>Code</th></tr></thead>
+    <tbody>
+      <tr><td>1 · Data</td><td>Returns, GARCH filter, regime conditions, train/val/test split</td><td><code>finance/data.py</code>, <code>finance/volatility.py</code></td></tr>
+      <tr><td>2 · Train</td><td>3,000 Nash-seeking steps; every 250 steps score on validation and keep the best checkpoint</td><td><code>pipeline.train</code>, <code>nash.py</code></td></tr>
+      <tr><td>3 · PSRO</td><td>Population of checkpoints, payoff matrix, linear program, 4 best-response rounds</td><td><code>finance/psro.py</code></td></tr>
+      <tr><td>4 · Evaluate</td><td>VaR/ES backtests on validation and test; calibrated variants; Diebold–Mariano vs FHS</td><td><code>finance/risk.py</code>, <code>pipeline.evaluate</code></td></tr>
+      <tr><td>5 · Package</td><td>Plots, manifest with config hash and data checksum, <code>model.pt</code> for the API and dashboard</td><td><code>pipeline.run</code>, <code>registry.py</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<!-- 05 -->
+<section class="slide" id="s5">
+  <div class="slide-head"><span class="slide-no">05</span><h2>Data and leakage-free splits</h2><span class="time">~1 min</span></div>
+  <p><strong>Assets:</strong> SPY (S&amp;P 500), QQQ (Nasdaq-100), IWM (small caps), EFA (developed international), EEM (emerging markets), TLT (long US Treasuries), HYG (high-yield credit), GLD (gold). They cover equities, rates, credit and a safe haven, so correlations change a lot between calm and crisis periods. The portfolio is equal-weighted (12.5% each).</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Split</th><th>Dates</th><th class="n">Trading days</th><th>Used for</th><th>Contains</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Train</strong></td><td>2008 – 2017</td><td class="n">2,457</td><td>Fitting GARCH, scalers and the GAN</td><td>Global financial crisis</td></tr>
+      <tr><td><strong>Validation</strong></td><td>2018 – 2019</td><td class="n">503</td><td>Checkpoint choice, calibration, champion</td><td>Q4-2018 sell-off</td></tr>
+      <tr><td><strong>Test</strong></td><td>2020 – Oct 2025</td><td class="n">1,467</td><td>Reporting only, never for any choice</td><td>COVID crash, 2022 rate shock</td></tr>
+    </tbody>
+  </table></div>
+  <h3>The five regime conditions (all known at the end of day t−1)</h3>
+  <ol>
+    <li><code>log_vol_5d</code>: log of 5-day realised volatility of the equal-weight market</li>
+    <li><code>log_vol_vw</code>: log of 20-day realised volatility</li>
+    <li><code>ret_5d</code>: 5-day cumulative return</li>
+    <li><code>avg_corr</code>: average pairwise correlation over 60 days (correlations jump in crises)</li>
+    <li><code>drawdown</code>: how far the market is below its 60-day high</li>
+  </ol>
+  <p>Every feature is shifted by one day (<code>feats_now.shift(1)</code>) and standardised with <em>training</em> means and standard deviations only.</p>
+  <div class="why"><span class="k">Why it matters</span><p><strong>Look-ahead bias</strong> (using information you would not have had on the day) is the most common way finance ML results become fake. The project prevents it in three places (time-ordered splits, t−1 conditions, train-only statistics) and has tests that check it (<code>tests/test_finance.py</code>, <code>tests/test_accuracy.py</code>).</p></div>
+</section>
+
+<!-- 06 -->
+<section class="slide" id="s6">
+  <div class="slide-head"><span class="slide-no">06</span><h2>The GARCH volatility filter</h2><span class="time">~1 min</span></div>
+  <p>Each asset's return is split into two parts:</p>
+  <div class="formula">r<sub>i,t</sub> = σ<sub>i,t</sub> × ε<sub>i,t</sub>&nbsp;&nbsp;&nbsp;&nbsp;σ²<sub>t</sub> = ω + α·r²<sub>t−1</sub> + β·σ²<sub>t−1</sub>&nbsp;&nbsp;&nbsp;(GARCH(1,1))</div>
+  <ul>
+    <li><strong>σ (volatility)</strong> is forecast by GARCH(1,1) from yesterday's return and yesterday's volatility. It captures volatility clustering.</li>
+    <li><strong>ε (standardised shock)</strong> is what is left. It is much more stable over time, so it is a far easier target for the GAN.</li>
+    <li>GARCH is fitted per asset by <strong>quasi-maximum likelihood</strong> (Nelder–Mead, three starting points) with <strong>variance targeting</strong>: ω is set so the long-run variance equals the training variance, leaving only α and β to fit. Constraint α + β &lt; 0.9995 keeps it stationary.</li>
+    <li>The GAN generates ε̂; the scenario is <code>r̂ = σ<sub>t</sub> ⊙ ε̂</code>. Settings: <code>data.filter = garch | ewma | none</code> (the latter two are ablations).</li>
+  </ul>
+  <div class="why"><span class="k">Why this was added (v2 → v3 lesson)</span><p>In version 2 the generator had to learn volatility scaling from only three market-wide features, and every GAN failed the 99% VaR backtest with 2.3% to 26% exceptions against a 1% target. Splitting the job, letting GARCH handle "how big" and the GAN handle "what shape", is the same idea that makes FHS the strongest classical baseline.</p></div>
+</section>
+
+<!-- 07 -->
+<section class="slide" id="s7">
+  <div class="slide-head"><span class="slide-no">07</span><h2>The hybrid quantum generator</h2><span class="time">~2 min</span></div>
+  <p>Class <code>HybridQuantumGenerator</code> in <code>qnegan/finance/models.py</code>. The quantum circuit is a <strong>learned latent prior</strong>: it turns random noise into structured features, and a small classical network decodes them into 8 asset shocks.</p>
+  <h3>Step by step, for one scenario</h3>
+  <ol>
+    <li>Draw 8 random angles <code>z ~ Uniform(−π, π)</code>, one per qubit.</li>
+    <li>Start all 8 qubits in |0⟩.</li>
+    <li>For each of 4 layers: apply <code>RY(z + θ<sub>l</sub> + W<sub>l</sub>·c)</code> on every qubit, then a chain of CZ gates. Here θ<sub>l</sub> are trainable angles and <code>W<sub>l</sub>·c</code> shifts the angles according to today's regime. Feeding z and c into every layer is called <strong>data re-uploading</strong>; it gives a small circuit much more expressive power.</li>
+    <li>Measure 8 single-qubit expectations ⟨Z<sub>i</sub>⟩ and 7 neighbour correlations ⟨Z<sub>i</sub>Z<sub>i+1</sub>⟩ = <strong>15 features</strong>.</li>
+    <li>Concatenate them with the 5 condition values and pass through an MLP (20 → 64 → 64 → 8, LeakyReLU) to get 8 standardised shocks.</li>
+    <li>Multiply by each asset's GARCH σ to get 8 joint returns.</li>
+  </ol>
+  <h3>Parameter count (good to know exactly)</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Part</th><th class="n">Parameters</th></tr></thead>
+    <tbody>
+      <tr><td>Circuit angles θ (4 layers × 8 qubits)</td><td class="n">32</td></tr>
+      <tr><td>Condition projection W (5 → 32, plus bias)</td><td class="n">192</td></tr>
+      <tr><td>Classical MLP head</td><td class="n">6,024</td></tr>
+      <tr><td><strong>Generator total</strong></td><td class="n"><strong>6,248</strong></td></tr>
+      <tr><td>Discriminator (13 → 128 → 128 → 1, spectral norm)</td><td class="n">18,433</td></tr>
+    </tbody>
+  </table></div>
+  <h3>How the circuit is simulated</h3>
+  <ul>
+    <li><strong>Exact state-vector simulation in pure PyTorch</strong> (<code>qnegan/quantum.py</code>). With only RY and CZ gates every amplitude stays a real number, so 256 real numbers describe the state exactly.</li>
+    <li>PyTorch autograd computes gradients. On real hardware the same gradients would come from the <strong>parameter-shift rule</strong>.</li>
+    <li>Speed tricks: the first layer acts on |0…0⟩, so it is computed in closed form as a product state; the RY layer reshapes the state instead of building a 256×256 matrix. Quantum training became about 1.8× faster.</li>
+    <li>Hardware realism switches: <code>model.shots</code> adds finite-measurement noise (std = √((1−⟨Z⟩²)/shots)); <code>model.noise_p</code> applies a depolarising channel that shrinks expectations by (1−p)<sup>layers</sup>.</li>
+  </ul>
+  <h3>The classical ablation</h3>
+  <p><code>ClassicalGenerator</code> uses the <strong>identical MLP head</strong> but feeds it 15 Gaussian random numbers instead of the 15 quantum features. Anything that differs between the two runs is caused by the quantum circuit alone. This is the single most important control in the study.</p>
+  <div class="why"><span class="k">Why 8 qubits, not 6</span><p>The latent noise has one angle per qubit. With 6 qubits, 8 assets are generated from 6 random numbers, so scenarios lie on a 6-dimensional surface and some assets get too little spread. In v2 this caused per-asset exception rates up to 17%. The default became 8 qubits; 6 is kept as an ablation.</p></div>
+</section>
+
+<!-- 08 -->
+<section class="slide" id="s8">
+  <div class="slide-head"><span class="slide-no">08</span><h2>Level 1: Nash-seeking training dynamics</h2><span class="time">~2 min</span></div>
+  <p><code>qnegan/nash.py</code>, class <code>GameTrainer</code>. Four update rules are implemented so they can be compared:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Method</th><th>Idea in one line</th><th>Source</th></tr></thead>
+    <tbody>
+      <tr><td><code>simgd</code></td><td>Both players step at the same time with their own gradient.</td><td>Baseline</td></tr>
+      <tr><td><code>altgd</code></td><td>D steps first, then G steps against the new D. The standard GAN recipe.</td><td>Goodfellow 2014</td></tr>
+      <tr><td><code>optimistic</code></td><td>Use 2·g<sub>t</sub> − g<sub>t−1</sub>: correct for where the opponent is heading.</td><td>Daskalakis et al. 2018</td></tr>
+      <tr class="hl"><td><code>extragrad</code> (default)</td><td>Take a trial "look-ahead" step, measure the gradient there, go back, then do the real step with the look-ahead gradient.</td><td>Korpelevich 1976; Gidel et al. 2019</td></tr>
+    </tbody>
+  </table></div>
+  <h3>Consensus optimisation (γ = 0.1)</h3>
+  <div class="formula">ξ ← ξ + γ · ∇( ½ ‖ξ‖² )</div>
+  <p>Add a term that pushes both players toward points where the game gradient is zero, which is where every equilibrium sits. It damps the rotation from slide 03. It needs a Hessian-vector product, which PyTorch gets with <code>create_graph=True</code>. <strong>QNE</strong> in the results means extragradient + consensus.</p>
+  <h3>Stabilisers</h3>
+  <ul>
+    <li><strong>Spectral normalisation</strong> on the discriminator (Miyato 2018) limits how sharply D can change, keeping the game well conditioned.</li>
+    <li><strong>Gradient clipping</strong> per player (norm 10).</li>
+    <li><strong>Adam state is restored</strong> after the extragradient look-ahead, not just the weights, so the trial step leaves no trace.</li>
+    <li>Learning rates: G 0.005, D 0.0005; batch 256; 3,000 steps.</li>
+  </ul>
+  <h3>Best-checkpoint selection</h3>
+  <p>Every 250 steps the generator produces 500 scenarios for each validation day, and its VaR/ES forecasts are scored with <strong>FZ0</strong> (slide 10). The checkpoint with the best validation FZ0 is kept, not the last one. GAN losses say little about forecast quality; FZ0 measures the thing we care about.</p>
+  <h3>Measuring distance from equilibrium: the duality gap</h3>
+  <div class="formula">DG = max<sub>D'</sub> V(G, D') − min<sub>G'</sub> V(G', D)&nbsp;&nbsp;≥ 0, and = 0 only at a Nash equilibrium</div>
+  <p>Approximated by training a copy of each player for 50 steps against the frozen other one (Grnarova et al., 2019). It is logged and plotted in <code>training.png</code>.</p>
+</section>
+
+<!-- 09 -->
+<section class="slide" id="s9">
+  <div class="slide-head"><span class="slide-no">09</span><h2>Level 2: PSRO population meta-game</h2><span class="time">~1.5 min</span></div>
+  <p><strong>PSRO</strong> (Policy-Space Response Oracles, Lanctot et al. 2017), also called the double-oracle method. Instead of trusting one (G, D) pair, keep <em>populations</em> of both.</p>
+  <ol>
+    <li><strong>Start population:</strong> up to 6 evenly spaced training checkpoints, always including the selected best one.</li>
+    <li><strong>Payoff matrix:</strong> <code>M[i, j] = V(G<sub>i</sub>, D<sub>j</sub>)</code>, the GAN value of generator i against discriminator j, on a fixed held-out validation batch of 4,096 samples.</li>
+    <li><strong>Solve exactly:</strong> a <strong>linear program</strong> (SciPy HiGHS) finds the mixed-strategy Nash equilibrium: weights σ over generators and τ over discriminators. Zero-sum matrix games are always solvable this way (von Neumann's minimax theorem).</li>
+    <li><strong>Best responses:</strong> train a new G for 600 steps against the D-mixture τ, and a new D against the G-mixture σ. Add both to the populations.</li>
+    <li><strong>Exploitability (NashConv)</strong> = how much the best responses can gain against the current mixture. 0 means a true Nash equilibrium. This is the "equilibrium certificate".</li>
+    <li>Repeat 4 times. The final model is a <code>MixtureGenerator</code>: for each scenario it picks generator i with probability σ<sub>i</sub>.</li>
+  </ol>
+  <h3>Sanity gate</h3>
+  <p>A best-response generator enters the population only if its per-asset output spread is within 10× of the real data's, on both typical validation days and the 5% most volatile training days, and it outputs no NaN or infinity. In v2 a single diverged network had poisoned the mixture (Wasserstein distance ≈ 4×10¹⁷).</p>
+  <div class="note warn"><span class="k">Be ready for this</span><p>In your current results the Nash mixture is the weakest part of the system (see slide 13). Present PSRO as a correctly implemented equilibrium method whose objective, the discriminator's game value, is not the same as risk-forecast quality. That is a genuine finding, and it is better that you state it than that your professor finds it.</p></div>
+</section>
+
+<!-- 10 -->
+<section class="slide" id="s10">
+  <div class="slide-head"><span class="slide-no">10</span><h2>The risk engine and the backtests</h2><span class="time">~2 min</span></div>
+  <h3>From scenarios to VaR and ES</h3>
+  <p>For each test day: generate 2,000 joint return scenarios → convert to the portfolio's loss (<code>−(e<sup>r</sup>−1)·w</code>) → VaR<sub>α</sub> = α-quantile of those losses, ES = average of losses beyond the 97.5% quantile. The four baselines are computed on the same days with a 250-day look-back.</p>
+  <h3>The test battery, in plain words</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Test</th><th>Question it answers</th><th>Pass / better</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Exception rate</strong></td><td>How often did the loss exceed VaR?</td><td>≈ 1% for VaR99</td></tr>
+      <tr><td><strong>Kupiec POF</strong> (1995)</td><td>Is the exception count statistically consistent with 1%? Likelihood-ratio test, χ²(1).</td><td>p &gt; 0.05</td></tr>
+      <tr><td><strong>Christoffersen</strong> (1998)</td><td>Are exceptions independent, or do they bunch together? Markov-chain test; the conditional-coverage version combines it with Kupiec.</td><td>p &gt; 0.05</td></tr>
+      <tr><td><strong>Basel traffic light</strong></td><td>Exceptions in every rolling 250-day window: ≤4 green, 5–9 yellow, ≥10 red.</td><td>No red windows</td></tr>
+      <tr><td><strong>Acerbi–Szekely Z2</strong> (2014)</td><td>Is ES the right size?</td><td>≈ 0; positive means ES too small</td></tr>
+      <tr><td><strong>Pinball loss</strong></td><td>Proper score for a quantile (VaR) forecast.</td><td>Lower</td></tr>
+      <tr><td><strong>FZ0 loss</strong> (Patton, Ziegel &amp; Chen 2019)</td><td>One proper score for VaR and ES <em>together</em>. Values are negative; more negative is better.</td><td>Lower</td></tr>
+      <tr><td><strong>Diebold–Mariano</strong> (1995)</td><td>Is model A's daily FZ0 significantly different from FHS's? Uses Newey–West variance to handle autocorrelation.</td><td>p &lt; 0.05 and stat &lt; 0 = significantly better</td></tr>
+      <tr><td><strong>Per-asset 99% backtest</strong></td><td>Is each of the 8 assets covered, not just the portfolio? Errors can cancel at portfolio level.</td><td>Every asset ≤ 3% exceptions</td></tr>
+      <tr><td>Wasserstein-1, kurtosis and correlation error</td><td>Do generated returns look realistic (shape, fat tails, co-movement)?</td><td>Lower</td></tr>
+    </tbody>
+  </table></div>
+  <div class="why"><span class="k">Why FZ0 is the main ranking score</span><p>ES alone cannot be backtested with a simple score (it is not "elicitable"), but the pair (VaR, ES) can. FZ0 is <strong>strictly consistent</strong> for that pair: the true VaR and ES always get the best expected score. So it rewards honest forecasts and cannot be gamed by always reporting huge numbers.</p></div>
+  <h3>Forecast hygiene and calibration</h3>
+  <ul>
+    <li><strong>Sanitising:</strong> any forecast with VaR ≤ 0 or ES &lt; VaR is floored at 1 basis point and counted as <code>invalid_forecasts</code>. In v2 a single bad forecast made FZ0 explode to about 10⁵.</li>
+    <li><strong>Calibration:</strong> one scale factor k ∈ [0.5, 3.0] is chosen on <em>validation</em> to minimise FZ0; the "(calibrated)" rows use k × VaR and k × ES. It is reported side by side, never replacing the raw model.</li>
+  </ul>
+</section>
+
+<!-- 11 -->
+<section class="slide" id="s11">
+  <div class="slide-head"><span class="slide-no">11</span><h2>Run registry and champion selection</h2><span class="time">~0.5 min</span></div>
+  <p><code>qnegan/registry.py</code> indexes every run folder. The <strong>champion</strong> is picked using the validation split only:</p>
+  <ol>
+    <li>Candidates are GAN models from finished runs that pass Kupiec at 99% (p &gt; 0.05), never enter the Basel red zone, and keep every asset's 99% exception rate ≤ 3%.</li>
+    <li>Among candidates, the lowest validation FZ0 wins.</li>
+    <li>If none passes, the lowest-FZ0 GAN is shown and clearly flagged as failing.</li>
+  </ol>
+  <p>Test numbers are reported for the champion but never used to choose it. This mirrors how a bank's model-validation team works: you commit to a model before seeing the out-of-sample results.</p>
+</section>
+
+<!-- 12 -->
+<section class="slide" id="s12">
+  <div class="slide-head"><span class="slide-no">12</span><h2>Engineering: from research code to a usable system</h2><span class="time">~1 min</span></div>
+  <div class="grid2">
+    <div class="card"><h4>Validated configuration</h4><p><code>configs/finance.yaml</code> holds every setting; a pydantic schema (<code>config.py</code>) rejects typos and bad values. Any key can be overridden: <code>--set train.gamma=0</code>. Each run stores a config hash.</p></div>
+    <div class="card"><h4>One CLI</h4><p><code>qnegan</code> with fetch-data, train, grid, collect, reevaluate, report, status, export / import-results, package-project, benchmark, api, dashboard.</p></div>
+    <div class="card"><h4>Experiment grid</h4><p><code>qnegan grid --plan main|full|smoke</code> runs configurations × seeds in parallel, skips finished runs, and can run in the background. Results get 95% t-intervals across seeds.</p></div>
+    <div class="card"><h4>Reproducibility</h4><p>Each run writes <code>manifest.json</code>: status, config hash, SHA-256 of the price file, package versions, timings. Metrics go to JSON-lines, and to MLflow if it is installed.</p></div>
+    <div class="card"><h4>REST API (FastAPI)</h4><p>Versioned <code>/v1</code> routes: health, ready, models, presets, risk, scenarios, backtests, report. Optional <code>X-API-Key</code> checked with constant-time comparison, a request ID on every response, one error schema.</p></div>
+    <div class="card"><h4>Dashboard (Streamlit, 6 pages)</h4><p>Overview, model comparison, backtest explorer, scenario and stress lab, Nash diagnostics, reports and runs.</p></div>
+    <div class="card"><h4>Portable bundles</h4><p>Export and import runs as zip files with per-file SHA-256 checks, version checks and path-traversal protection, so training can run on a free Kaggle or Colab GPU.</p></div>
+    <div class="card"><h4>Quality</h4><p>39 pytest tests (Nash solver, backtests, GARCH, no-leakage, PSRO gate, config, champion rule, bundles, end-to-end API), ruff lint, GitHub Actions CI, Dockerfile and docker-compose.</p></div>
+  </div>
+</section>
+
+<!-- 13 -->
+<section class="slide" id="s13">
+  <div class="slide-head"><span class="slide-no">13</span><h2>Results, and how to read them honestly</h2><span class="time">~3 min</span></div>
+
+  <h3>A · Method validation on toy problems (v1, 3 seeds)</h3>
+  <p>Before finance, the optimisers were compared on an 8-Gaussian ring and 8×8 handwritten digits with a small quantum generator. From <code>results/RESULTS.md</code>:</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Digits (quantum patch generator)</th><th class="n">MMD ↓</th><th class="n">Duality gap ↓</th><th class="n">s / step</th></tr></thead>
+    <tbody>
+      <tr><td>Alt-GDA (standard)</td><td class="n">0.73 ± 0.30</td><td class="n">4.32 ± 3.19</td><td class="n">0.17</td></tr>
+      <tr><td>Sim-GDA</td><td class="n">0.45 ± 0.06</td><td class="n">6.39 ± 5.33</td><td class="n">0.11</td></tr>
+      <tr><td>Optimistic</td><td class="n">0.42 ± 0.04</td><td class="n">5.67 ± 3.02</td><td class="n">0.11</td></tr>
+      <tr><td>Extragradient</td><td class="n">0.82 ± 0.46</td><td class="n">4.60 ± 3.59</td><td class="n">0.17</td></tr>
+      <tr class="hl"><td><strong>QNE (extragrad + consensus)</strong></td><td class="n">0.49 ± 0.01</td><td class="n"><strong>1.64 ± 0.20</strong></td><td class="n">0.28</td></tr>
+    </tbody>
+  </table></div>
+  <p><strong>Takeaway:</strong> QNE gives the smallest duality gap and by far the most consistent results across seeds (MMD std 0.01 versus 0.30 for Alt-GDA). On the ring, plain GDA methods look good at step 500 and then diverge; QNE does not. The consensus term is what matters: extragradient alone was the worst. Costs: QNE is 2–4× slower per step, and it trades sharpness for diversity.</p>
+
+  <h3>B · Market-risk results available now: 6-qubit runs, 3 seeds, test 2020–2025</h3>
+  <p>These are the three fully finished runs in <code>results/finance/quantum_qne_6qubits_s{0,1,2}</code>. Target for 99% VaR is a 1.00% exception rate. FZ0: more negative is better.</p>
+  <div class="tbl"><table>
+    <thead><tr><th>Model</th><th class="n">Exceptions 99%</th><th class="n">Kupiec p</th><th class="n">Worst 250-day count</th><th class="n">FZ0</th><th class="n">DM p vs FHS</th></tr></thead>
+    <tbody>
+      <tr><td>Filtered Hist Sim (best baseline)</td><td class="n">1.43%</td><td class="n pass">0.119</td><td class="n meh">6</td><td class="n">−3.712</td><td class="n">—</td></tr>
+      <tr><td>EWMA RiskMetrics</td><td class="n">2.45%</td><td class="n fail">0.000</td><td class="n fail">12</td><td class="n">−3.667</td><td class="n">0.41</td></tr>
+      <tr><td>Historical Sim (250d)</td><td class="n">1.84%</td><td class="n fail">0.004</td><td class="n meh">9</td><td class="n">−3.494</td><td class="n">0.17</td></tr>
+      <tr><td>Parametric Normal</td><td class="n">2.59%</td><td class="n fail">0.000</td><td class="n fail">15</td><td class="n">−3.298</td><td class="n">0.13</td></tr>
+      <tr class="hl"><td>QNE-GAN single, seed 0</td><td class="n">2.66%</td><td class="n fail">0.000</td><td class="n fail">13</td><td class="n">−3.699</td><td class="n">0.85</td></tr>
+      <tr class="hl"><td>QNE-GAN single, seed 1</td><td class="n">1.57%</td><td class="n fail">0.044</td><td class="n meh">6</td><td class="n">−3.753</td><td class="n">0.41</td></tr>
+      <tr class="hl"><td>QNE-GAN single, seed 2</td><td class="n">1.50%</td><td class="n pass">0.073</td><td class="n meh">9</td><td class="n">−3.673</td><td class="n">0.54</td></tr>
+      <tr><td>QNE-GAN single calibrated, seed 1</td><td class="n">1.43%</td><td class="n pass">0.119</td><td class="n meh">6</td><td class="n">−3.758</td><td class="n">0.34</td></tr>
+      <tr><td>QNE-GAN Nash mixture, seeds 0 / 1 / 2</td><td class="n fail">31.4 / 14.0 / 3.1%</td><td class="n fail">0.000</td><td class="n fail">127 / 47 / 18</td><td class="n">fails</td><td class="n">—</td></tr>
+    </tbody>
+  </table></div>
+  <h4>What the evidence supports</h4>
+  <ul>
+    <li>The <strong>single quantum GAN beats three of the four industry baselines</strong> (Historical Sim, Normal, EWMA) on FZ0 in every seed, and in 2 of 3 seeds its exception rate is close to the best baseline.</li>
+    <li>It is <strong>statistically tied with FHS</strong>: Diebold–Mariano p-values are 0.34–0.85, so neither model is significantly better. Seed 1 has a slightly better FZ0 than FHS, but not significantly.</li>
+    <li>There is <strong>seed variance</strong>: seed 0 is too thin-tailed (2.66% exceptions). Report means with intervals, not the best seed.</li>
+  </ul>
+  <h4>What it does not support</h4>
+  <ul>
+    <li>The <strong>PSRO Nash mixture fails badly</strong> on these runs. Its calibration factor hit the upper limit of 3.0 on seeds 0 and 1, which means its scenarios were far too narrow. The likely reason: PSRO's payoff is the discriminator's game value, so it favours generators that fool the critic, and a 10× sanity gate is too loose to stop under-dispersed ones.</li>
+    <li>No quantum advantage: in the earlier 8-qubit development run (one seed, <code>results/finance_v3_dev</code>), the champion was the <em>classical</em> QNE Nash mixture (calibrated; 1.43% test exceptions, Kupiec p = 0.119, no red zone), and FHS still had a significantly better FZ0 than it (DM p = 0.017).</li>
+  </ul>
+  <div class="say"><span class="k">Say this</span><p>"The single quantum generator reaches the level of filtered historical simulation, the strongest industry baseline, and clearly beats the other three. It is not significantly better than FHS. The population-level Nash mixture, as configured, made forecasts worse, and I can explain why: the equilibrium is defined on the discriminator's objective, not on risk quality. That points to the next step, using a risk-aware payoff in the meta-game."</p></div>
+</section>
+
+<!-- 14 -->
+<section class="slide" id="s14">
+  <div class="slide-head"><span class="slide-no">14</span><h2>Limitations and honest claims</h2><span class="time">~1 min</span></div>
+  <div class="grid2">
+    <div class="card"><h4>Claimed</h4><p>A working, equilibrium-monitored training procedure for hybrid quantum generators, evaluated with the same tests a bank's model-validation team would use, with leakage-free data handling and reproducible engineering.</p></div>
+    <div class="card"><h4>Not claimed</h4><p>Quantum advantage. The circuit is simulated exactly on a CPU, and the parameter-matched classical ablation is reported beside it.</p></div>
+  </div>
+  <ul>
+    <li><strong>Simulation only:</strong> no real quantum hardware; shot noise and depolarising noise are approximations.</li>
+    <li><strong>Small scale:</strong> 8 assets, 8 qubits, 1-day horizon, equal weights in the main study.</li>
+    <li><strong>Cost:</strong> about 22 minutes per run on CPU; QNE is 2–4× slower per step than plain GDA; on hardware, consensus needs extra circuit evaluations.</li>
+    <li><strong>Seeds:</strong> 3 seeds is the minimum for intervals; results vary between seeds.</li>
+    <li><strong>PSRO mixture</strong> under-performs the single generator in the current configuration.</li>
+    <li><strong>Data:</strong> ETFs from Yahoo Finance, not a bank's actual trading book.</li>
+  </ul>
+  <h3>Future work</h3>
+  <ul>
+    <li>Risk-aware PSRO payoff (for example validation FZ0) and a tighter sanity gate.</li>
+    <li>Run on real hardware or an IBM noise model; port the circuit to PennyLane or Qiskit.</li>
+    <li>Quantum amplitude estimation to compute VaR directly from the loaded distribution.</li>
+    <li>Multi-day horizons (10-day VaR) and more assets.</li>
+  </ul>
+</section>
+
+<!-- 15 -->
+<section class="slide" id="s15">
+  <div class="slide-head"><span class="slide-no">15</span><h2>Live demo script</h2><span class="time">~2 min</span></div>
+  <p>Start these before the presentation, not during it.</p>
+<pre class="cmd">qnegan status        # runs and current champion
+qnegan dashboard     # http://localhost:8501
+qnegan api           # http://localhost:8000/docs</pre>
+  <ol>
+    <li><strong>Overview page:</strong> point to the champion and its validation and test backtests.</li>
+    <li><strong>Backtest explorer:</strong> show the 99% VaR line against realised losses through March 2020. The dots are exceptions. Show how Historical Sim is breached repeatedly while the filtered models react.</li>
+    <li><strong>Scenario and stress lab:</strong> switch the preset from "Calm market (Jun 2017)" to "COVID crash (16 Mar 2020)". VaR, ES and correlations jump. This is the conditional generator at work.</li>
+    <li><strong>Nash diagnostics:</strong> validation FZ0 over training, the duality gap, and the PSRO payoff matrix with equilibrium weights.</li>
+    <li><strong>API (optional):</strong> open <code>/docs</code> and call <code>POST /v1/risk</code> with the COVID preset.</li>
+  </ol>
+<pre class="cmd">curl -X POST localhost:8000/v1/risk -H "Content-Type: application/json" -d '{"preset": "COVID crash (16 Mar 2020)", "n": 10000}'</pre>
+  <div class="note warn"><span class="k">Demo safety</span><p>Take screenshots of every page in advance. If the dashboard fails to start in the room, present from the screenshots and the HTML report (<code>qnegan report</code> writes <code>results/finance/report/index.html</code>).</p></div>
+</section>
+
+<!-- Q&A -->
+<section class="slide" id="qa">
+  <div class="slide-head"><span class="slide-no">Q&amp;A</span><h2>Questions your professor is likely to ask</h2></div>
+  <p>Read the answers aloud a few times. Short and confident beats long and nervous.</p>
+
+  <div class="qgroup">Motivation and framing</div>
+  <div class="qa">
+    <div class="q"><div class="qq">Is there any quantum advantage here?</div><div class="aa"><div><p>No, and I do not claim one. The circuit has 8 qubits and is simulated exactly on a CPU, which a classical computer does easily. The point is to build and validate a training and evaluation method for hybrid quantum generators, and the classical ablation with the identical head shows what the circuit does and does not add.</p></div></div></div>
+    <div class="q"><div class="qq">Then why use a quantum circuit at all?</div><div class="aa"><div><p>Quantum risk algorithms such as amplitude estimation need the return distribution loaded into a quantum state. A trained quantum generator is that loader. The project tests whether such a generator can be trained stably and whether it produces forecasts that pass regulatory backtests, which is a prerequisite before anyone runs it on hardware.</p></div></div></div>
+    <div class="q"><div class="qq">Why VaR and ES rather than predicting prices?</div><div class="aa"><div><p>Price prediction is close to impossible and not what banks need. Regulators require loss forecasts: VaR and, under Basel FRTB, ES 97.5%. These have precise, standard backtests, so the model can be judged objectively.</p></div></div></div>
+    <div class="q"><div class="qq">What is new compared to existing quantum GAN papers?</div><div class="aa"><div><p>Three things: the generator is conditioned on market regime; training is pushed toward a Nash equilibrium at two levels with a measured duality gap and exploitability; and the evaluation uses regulatory backtests against four industry baselines on a crisis-heavy test period. I checked for close prior work, but I would phrase it as "to my knowledge".</p></div></div></div>
+  </div>
+
+  <div class="qgroup">GANs and game theory</div>
+  <div class="qa">
+    <div class="q"><div class="qq">Explain Nash equilibrium for a GAN in one sentence.</div><div class="aa"><div><p>It is the point where the generator cannot fool the discriminator any better and the discriminator cannot detect fakes any better, which happens when generated data has the same distribution as real data.</p></div></div></div>
+    <div class="q"><div class="qq">Why does ordinary gradient descent fail in a GAN?</div><div class="aa"><div><p>Each player minimises its own loss, so the combined update has a rotational component. Even in the simplest bilinear game, simultaneous gradient descent circles the equilibrium or spirals out. That shows up as oscillating losses, mode collapse or divergence.</p></div></div></div>
+    <div class="q"><div class="qq">How does extragradient help?</div><div class="aa"><div><p>It takes a trial step, evaluates the gradient at that look-ahead point, then steps from the original point using that gradient. The look-ahead anticipates the rotation, so the iterates spiral inward. It converges on monotone games where plain gradient descent does not.</p></div></div></div>
+    <div class="q"><div class="qq">What does the consensus term do, and what does it cost?</div><div class="aa"><div><p>It adds γ times the gradient of ½‖ξ‖², which pulls both players toward points where the game gradient vanishes. That damps oscillation. It costs one Hessian-vector product per step, roughly doubling compute, and on quantum hardware it would need extra circuit evaluations. In the toy experiments it was the ingredient that made the difference.</p></div></div></div>
+    <div class="q"><div class="qq">How do you know you are near a Nash equilibrium?</div><div class="aa"><div><p>Two measurements. The duality gap trains a best-response copy of each player against the frozen other; it is zero only at equilibrium. At population level, PSRO's exploitability (NashConv) measures how much a new best response gains against the equilibrium mixture. Both are approximations because the inner optimisation is finite.</p></div></div></div>
+    <div class="q"><div class="qq">What is PSRO and why use a linear program?</div><div class="aa"><div><p>PSRO keeps populations of generators and discriminators, builds a payoff matrix of every pair, and solves that finite zero-sum game exactly. Zero-sum matrix games have a mixed equilibrium that a linear program finds exactly (the minimax theorem). Then it adds best responses and repeats.</p></div></div></div>
+    <div class="q"><div class="qq">Why did the Nash mixture perform worse than the single generator?</div><div class="aa"><div><p>The meta-game payoff is the discriminator's GAN value, not risk quality. The equilibrium can put weight on generators that fool the critic but produce scenarios that are too narrow; the calibration factor hitting its 3.0 limit confirms this. The sanity gate allowed up to 10× scale error, which is too loose. Fixes: a risk-aware payoff such as validation FZ0, a tighter gate, or mixing only checkpoints that pass validation backtests.</p></div></div></div>
+  </div>
+
+  <div class="qgroup">Quantum circuit</div>
+  <div class="qa">
+    <div class="q"><div class="qq">Why only RY and CZ gates?</div><div class="aa"><div><p>RY plus CZ is enough for a universal-style hardware-efficient ansatz on real amplitudes, and it keeps the state real, which halves simulation cost. Both gates are native or near-native on common hardware.</p></div></div></div>
+    <div class="q"><div class="qq">How are gradients computed? Would this work on hardware?</div><div class="aa"><div><p>In simulation, PyTorch autograd differentiates through the state vector exactly. On hardware, the parameter-shift rule gives the same gradient by running the circuit at θ ± π/2, so the method transfers, at the cost of two circuit runs per parameter.</p></div></div></div>
+    <div class="q"><div class="qq">What is data re-uploading?</div><div class="aa"><div><p>Encoding the inputs, here noise z and condition c, into every layer instead of only the first. A single encoding limits a circuit to simple functions of its input; repeating it makes the output a richer Fourier-like series, much like adding hidden layers.</p></div></div></div>
+    <div class="q"><div class="qq">Does the model handle noise from real devices?</div><div class="aa"><div><p>There are two ablation switches: finite shots (statistical noise on each expectation value) and a depolarising channel that shrinks expectations by (1−p) per layer. Both are approximations of hardware noise, not a full device model.</p></div></div></div>
+    <div class="q"><div class="qq">Is the comparison with the classical model fair?</div><div class="aa"><div><p>Yes. The classical generator uses the same MLP head and the same latent size, 15, fed with Gaussian noise. The quantum version adds only 224 parameters (32 angles plus the condition projection) to the shared 6,024-parameter head. Training, data and evaluation are identical.</p></div></div></div>
+  </div>
+
+  <div class="qgroup">Finance and statistics</div>
+  <div class="qa">
+    <div class="q"><div class="qq">Why GARCH before the GAN?</div><div class="aa"><div><p>Volatility clustering is the strongest pattern in returns. GARCH(1,1) forecasts tomorrow's volatility from information up to yesterday, and the GAN only has to learn the standardised shocks, which are far more stable. Without it, every GAN in v2 failed the 99% backtest.</p></div></div></div>
+    <div class="q"><div class="qq">How do you prevent look-ahead bias?</div><div class="aa"><div><p>Splits are strictly by time. Conditions use data up to t−1. GARCH parameters, scalers and condition statistics come only from the training period. The test period is never used for any choice. Unit tests check that conditions and volatility forecasts do not use future data.</p></div></div></div>
+    <div class="q"><div class="qq">Why is the test period 2020–2025?</div><div class="aa"><div><p>It contains two very different stress events: the COVID crash, a sudden volatility spike, and the 2022 rate shock, where stocks and bonds fell together and the usual diversification failed. A model that works there has been tested hard.</p></div></div></div>
+    <div class="q"><div class="qq">What is the difference between Kupiec and Christoffersen?</div><div class="aa"><div><p>Kupiec checks whether the number of exceptions matches the target rate. Christoffersen checks whether they are independent over time; clustered exceptions mean the model reacts too slowly. The conditional-coverage test combines both.</p></div></div></div>
+    <div class="q"><div class="qq">Why FZ0 rather than just counting exceptions?</div><div class="aa"><div><p>Counting exceptions only checks VaR coverage and can be satisfied by a badly shaped forecast. FZ0 is a strictly consistent score for VaR and ES jointly, so it rewards forecasts that are both well calibrated and as tight as possible. It also lets the Diebold–Mariano test compare models day by day.</p></div></div></div>
+    <div class="q"><div class="qq">Isn't calibrating with a scale factor cheating?</div><div class="aa"><div><p>It would be if fitted on test data. Here k is chosen only on the 2018–2019 validation period and then frozen. Calibrated results appear next to raw results, never instead of them. Banks routinely apply similar validated scaling.</p></div></div></div>
+    <div class="q"><div class="qq">Your model and FHS have similar FZ0. What does Diebold–Mariano tell you?</div><div class="aa"><div><p>It tests whether the average daily score difference is significantly different from zero, with Newey–West variance for autocorrelation. Here p-values are 0.34–0.85, so the GAN and FHS are statistically tied. I report that as parity with the strongest baseline, not superiority.</p></div></div></div>
+    <div class="q"><div class="qq">Why also backtest each asset separately?</div><div class="aa"><div><p>Errors can cancel at portfolio level: one asset's risk too high, another's too low. Per-asset 99% backtests catch this. The champion rule requires every asset to stay at or below 3% exceptions on validation.</p></div></div></div>
+  </div>
+
+  <div class="qgroup">Experimental design and engineering</div>
+  <div class="qa">
+    <div class="q"><div class="qq">How many seeds, and why does it matter?</div><div class="aa"><div><p>Three seeds per configuration, with means and 95% t-intervals. GAN results vary a lot between seeds (seed 0 here had 2.66% exceptions, seed 2 had 1.50%), so a single run can be misleading in either direction.</p></div></div></div>
+    <div class="q"><div class="qq">Which ablations did you run?</div><div class="aa"><div><p>Quantum versus classical generator; QNE versus alternating GDA; single generator versus Nash mixture; 6 versus 8 qubits; 4 versus 6 layers; GARCH versus EWMA versus no filter; and hardware noise. Each changes one factor so its effect can be isolated.</p></div></div></div>
+    <div class="q"><div class="qq">How would someone reproduce your results?</div><div class="aa"><div><p><code>pip install</code>, <code>qnegan fetch-data</code>, then <code>qnegan grid --plan full --seeds 0 1 2</code>. Every run records its config hash, the SHA-256 of the price file and package versions, and finished runs are skipped so the grid can resume.</p></div></div></div>
+    <div class="q"><div class="qq">How long does training take?</div><div class="aa"><div><p>About 22 minutes per run on CPU, including 3,000 steps, PSRO and full backtests. The full study is about 6 hours on 8 CPU cores. A notebook and checksummed bundles let it run on a free Kaggle or Colab GPU.</p></div></div></div>
+    <div class="q"><div class="qq">What did you learn that surprised you?</div><div class="aa"><div><p>Two things. First, the biggest gains came from classical finance ideas, the GARCH filter and validation-based checkpoint selection, not from the quantum part. Second, a mathematically exact equilibrium is not automatically a good forecaster: the equilibrium is only as good as the payoff it is defined on.</p></div></div></div>
+  </div>
+</section>
+
+<!-- Glossary -->
+<section class="slide" id="gloss">
+  <div class="slide-head"><span class="slide-no">Ref</span><h2>Glossary</h2></div>
+  <dl class="gloss">
+    <dt>Ablation</dt><dd>An experiment that removes or swaps one component to measure its effect.</dd>
+    <dt>Basel / FRTB</dt><dd>International banking rules. The Fundamental Review of the Trading Book (2019) sets ES 97.5% as the market-risk capital measure.</dd>
+    <dt>Born rule</dt><dd>The probability of a measurement outcome equals the squared amplitude.</dd>
+    <dt>Champion</dt><dd>The model selected for use, chosen on validation data only.</dd>
+    <dt>Conditional GAN</dt><dd>A GAN whose generator and discriminator both receive extra context, here the market regime.</dd>
+    <dt>Duality gap</dt><dd>Distance from a Nash equilibrium measured by how much best responses could gain. Zero at equilibrium.</dd>
+    <dt>ETF</dt><dd>Exchange-traded fund: one tradeable security that tracks an index or asset class.</dd>
+    <dt>Exception (breach)</dt><dd>A day when the realised loss is larger than the VaR forecast.</dd>
+    <dt>Exploitability (NashConv)</dt><dd>PSRO's measure of how far the current mixture is from equilibrium.</dd>
+    <dt>FHS</dt><dd>Filtered historical simulation: past standardised shocks rescaled by today's volatility.</dd>
+    <dt>GARCH(1,1)</dt><dd>A model where today's variance depends on yesterday's squared return and yesterday's variance.</dd>
+    <dt>Innovation (ε)</dt><dd>A return divided by its forecast volatility: the standardised shock.</dd>
+    <dt>Look-ahead bias</dt><dd>Accidentally using future information in a backtest.</dd>
+    <dt>Mode collapse</dt><dd>A generator that produces only a few kinds of samples.</dd>
+    <dt>Parameter-shift rule</dt><dd>A way to get exact gradients of a quantum circuit on hardware by running it at shifted angles.</dd>
+    <dt>PQC</dt><dd>Parameterised quantum circuit: a circuit with trainable rotation angles.</dd>
+    <dt>Proper scoring rule</dt><dd>A score that is optimised in expectation by reporting the true forecast.</dd>
+    <dt>Spectral normalisation</dt><dd>Divides each layer's weights by their largest singular value to limit the discriminator's sharpness.</dd>
+    <dt>Wasserstein-1</dt><dd>A distance between two distributions: the minimum "work" to move one into the other.</dd>
+  </dl>
+</section>
+
+<!-- Prep -->
+<section class="slide" id="prep">
+  <div class="slide-head"><span class="slide-no">Prep</span><h2>Before you present: checklist</h2></div>
+  <div class="note bad"><span class="k">Results gap to close first</span>
+    <p>The main 8-qubit study is not finished. In <code>results/finance</code> only the three <code>quantum_qne_6qubits</code> runs have status "finished". The <code>L6</code>, <code>ewma</code>, <code>nofilter</code> and <code>noise1pct</code> runs still say "running" because they were interrupted, and <code>grid.log</code> shows the <code>ewma</code> runs failed (exit code 3221225786 is Windows' "process stopped by Ctrl+C or console close"). There are no 8-qubit quantum-vs-classical runs with 3 seeds yet.</p>
+    <p>If you have about 6 hours of machine time, run <code>qnegan grid --plan main --seeds 0 1 2 --background</code> (or <code>--plan full</code>), keep the console open, then <code>qnegan collect</code>. If not, present the 6-qubit 3-seed results and the 8-qubit single-seed dev run exactly as labelled on slide 13.</p>
+  </div>
+  <ul class="checklist">
+    <li>Run <code>python -m pytest -q</code> and confirm 39 tests pass.</li>
+    <li>Run <code>qnegan collect</code> and <code>qnegan report</code> so tables, champion and report match your final runs.</li>
+    <li>Update slide 13 numbers if new runs finish; quote means ± intervals, not best seeds.</li>
+    <li>Screenshot every dashboard page and <code>var_backtest_test.png</code> for March 2020.</li>
+    <li>Rehearse slides 03, 08 and 09 out loud: they carry the theory questions.</li>
+    <li>Memorise four numbers: 1% target, FHS 1.43% exceptions, GAN 1.50–2.66% across seeds, DM p &gt; 0.3 (tie).</li>
+    <li>Run the Google Scholar novelty check from the project guide ("conditional quantum GAN value at risk", "quantum GAN PSRO").</li>
+  </ul>
+  <h3>Suggested 15-minute timing</h3>
+  <div class="tbl"><table>
+    <thead><tr><th>Block</th><th>Slides</th><th class="n">Minutes</th></tr></thead>
+    <tbody>
+      <tr><td>Hook, problem, gap</td><td>01–02</td><td class="n">2.5</td></tr>
+      <tr><td>Theory: GANs, Nash, quantum</td><td>03</td><td class="n">2</td></tr>
+      <tr><td>Method: architecture, data, GARCH, generator</td><td>04–07</td><td class="n">4</td></tr>
+      <tr><td>Training: Nash dynamics, PSRO</td><td>08–09</td><td class="n">2.5</td></tr>
+      <tr><td>Evaluation and results</td><td>10, 13</td><td class="n">3</td></tr>
+      <tr><td>Engineering, limitations, demo</td><td>11–12, 14–15</td><td class="n">1 + demo</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<footer>Built from the project source (<code>qnegan/</code>, <code>app/</code>, <code>configs/finance.yaml</code>) and the run outputs in <code>results/</code> as of 20 Nov 2026. Numbers on slide 13 are copied from <code>backtest_test.csv</code> files; re-check them after any new runs.</footer>
+</main>
+</div>
