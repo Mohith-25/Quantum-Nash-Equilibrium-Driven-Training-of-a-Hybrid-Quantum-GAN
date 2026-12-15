@@ -1,0 +1,53 @@
+{
+  "name": "quantum8_qne_boundcond_s3",
+  "status": "finished",
+  "source": "local",
+  "code_version": "3.0.0",
+  "config_hash": "6894fcf66419",
+  "started": "2026-12-03T09:21:02.145094+00:00",
+  "device": "cpu",
+  "versions": {
+    "python": "3.13.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch": "2.15.0",
+    "numpy": "2.5.1",
+    "scipy": "1.16.3",
+    "pandas": "2.3.3"
+  },
+  "finished": "2026-12-03T11:23:05.799120+00:00",
+  "error": null,
+  "threads": 2,
+  "deterministic": true,
+  "optimizer": "qne",
+  "validation_scheme": "single",
+  "psro_payoff": "gan_value",
+  "levels": {
+    "exception": 0.99,
+    "score": 0.975
+  },
+  "data_sha256": "89f6f9414eb4eca5e8471ede750ee5b0dabc960a61b0d7ec2b1aefd7844962aa",
+  "data_summary": {
+    "train": "2008-04-01 .. 2017-12-29 (2457 days)",
+    "val": "2018-01-02 .. 2019-12-31 (503 days)",
+    "test": "2020-01-02 .. 2025-10-31 (1467 days)"
+  },
+  "seconds": 7323.654572963715,
+  "selected_step": 500,
+  "best_val_fz0": -4.116095359527971,
+  "train_seconds": 6338.595324277878,
+  "g_params": 6248,
+  "d_params": 18433,
+  "latent_dim": 8,
+  "final_duality_gap": 0.4626363515853882,
+  "peak_memory_mb": 2713.4,
+  "psro_support": 5,
+  "calibration": {
+    "QNE-GAN (single)": 0.8600000000000003,
+    "QNE-GAN (Nash mixture)": 3.000000000000002
+  },
+  "rescored_from": "C:\\Users\\mohit\\Desktop\\GenAI\\results\\finance_e2b\\quantum8_qne_boundcond_s3",
+  "rescore_overrides": [
+    "risk.standardize=true"
+  ],
+  "reevaluated": "2026-12-03T15:40:51.144833+00:00"
+}
