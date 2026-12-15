@@ -1,0 +1,81 @@
+{
+  "name": "quantum8_qne_headcond_s4",
+  "status": "finished",
+  "source": "local",
+  "code_version": "3.0.0",
+  "config_hash": "207461c2b76d",
+  "started": "2026-12-03T05:20:53.533331+00:00",
+  "device": "cpu",
+  "versions": {
+    "python": "3.13.9",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "torch": "2.15.0",
+    "numpy": "2.5.1",
+    "scipy": "1.16.3",
+    "pandas": "2.3.3"
+  },
+  "finished": "2026-12-03T06:08:45.565138+00:00",
+  "error": null,
+  "threads": 2,
+  "deterministic": true,
+  "optimizer": "qne",
+  "validation_scheme": "single",
+  "psro_payoff": "gan_value",
+  "levels": {
+    "exception": 0.99,
+    "score": 0.975
+  },
+  "data_sha256": "89f6f9414eb4eca5e8471ede750ee5b0dabc960a61b0d7ec2b1aefd7844962aa",
+  "data_summary": {
+    "train": "2008-04-01 .. 2017-12-29 (2457 days)",
+    "val": "2018-01-02 .. 2019-12-31 (503 days)",
+    "test": "2020-01-02 .. 2025-10-31 (1467 days)"
+  },
+  "seconds": 2872.032085418701,
+  "selected_step": 2250,
+  "best_val_fz0": -4.095739750335639,
+  "train_seconds": 2122.10009098053,
+  "g_params": 6056,
+  "d_params": 18433,
+  "latent_dim": 8,
+  "final_duality_gap": 11.031370997428894,
+  "peak_memory_mb": 3271.0,
+  "psro_support": 4,
+  "calibration": {
+    "QNE-GAN (single)": 1.510000000000001,
+    "QNE-GAN (Nash mixture)": 1.1500000000000006
+  },
+  "rescored_from": "C:\\Users\\mohit\\Desktop\\GenAI\\results\\finance_std2\\quantum8_qne_headcond_s4",
+  "rescore_overrides": [
+    "risk.tail_calibrate=true"
+  ],
+  "reevaluated": "2026-12-03T17:06:44.890225+00:00",
+  "calibration_tail": {
+    "QNE-GAN (single)": {
+      "k": 1.600000000000001,
+      "k_assets": [
+        1.510000000000001,
+        1.1800000000000006,
+        1.4800000000000009,
+        1.9100000000000013,
+        1.4900000000000009,
+        1.0400000000000005,
+        1.0200000000000005,
+        1.1700000000000006
+      ]
+    },
+    "QNE-GAN (Nash mixture)": {
+      "k": 1.2500000000000007,
+      "k_assets": [
+        1.2100000000000006,
+        1.4100000000000008,
+        1.2700000000000007,
+        1.540000000000001,
+        1.3600000000000008,
+        1.4200000000000008,
+        1.0800000000000005,
+        1.0800000000000005
+      ]
+    }
+  }
+}
